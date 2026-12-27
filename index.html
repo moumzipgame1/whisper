@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>귓속말</title>
+<meta name="claude:search" content="온라인 게임 친구의 귓속말로 시작하는 한국어 텍스트 미스터리 게임입니다. 채팅을 읽고, 방을 조사하고, 가방의 물건을 쓰고, 퍼즐을 풀어 문을 엽니다. 어두운 청록과 먹색 화면에 말풍선과 독백이 이어집니다. 텍스트 어드벤처, 방탈출, 채팅 게임.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10191d">
+<meta name="description" content="비 오는 밤, 게임 친구에게서 귓속말이 왔다. 모르는 집인데 문이 잠겼어요. 채팅으로 풀어 가는 텍스트 미스터리.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="귓속말">
+<meta property="og:description" content="비 오는 밤, 게임 친구에게서 귓속말이 왔다. 채팅으로 풀어 가는 텍스트 미스터리.">
+<meta property="og:url" content="https://moumzipgame1.github.io/whisper/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#10191d;--panel:#1a272c;--line:#33474c;--paper:#e9e4d6;--dim:#9fb0ae;--teal:#7fb0a9;--mine:#2b4a50;--lamp:#e0ae6a;
+--serif:"Gowun Batang","Nanum Myeongjo","AppleMyungjo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--paper);font:16px/1.65 var(--sans);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+p,h1,h2,h3{margin:0}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer;text-align:start;line-height:1.4}
+button:hover:not(:disabled){border-color:var(--teal)}
+button:focus-visible,#feed:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+.main{background:var(--teal);border-color:var(--teal);color:#0d1719;font-weight:600;text-align:center}
+
+/* 그림: 파일이 없으면 단색 */
+#art{position:fixed;inset:0;background-color:#1b2b31;background-size:cover;background-position:50% 0;transition:background-color .9s}
+#ring{position:absolute;left:50%;top:18%;width:12px;height:12px;margin:-6px;border-radius:50%;border:1.5px solid var(--paper);opacity:0}
+#ring.on{animation:ring 1.5s ease-out}
+@keyframes ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(17)}}
+
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));max-width:520px;margin:auto}
+#title>div{margin-block:auto;text-align:center;padding-bottom:10vh}
+#title h1{font:400 clamp(44px,14vw,64px)/1.1 var(--serif)}
+#title>div p{font-family:var(--serif);color:var(--dim);margin-top:14px}
+#title nav{display:grid;gap:10px}
+#title nav button{text-align:center;min-height:50px}
+.warn{font-size:14px;color:var(--dim);text-align:center}
+
+#game{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:linear-gradient(rgb(16 25 29/.05),rgb(16 25 29/.25) 14vh,rgb(16 25 29/.93) 31vh)}
+#game>header{height:23vh;min-height:104px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr auto;align-content:end;text-shadow:0 1px 6px #0008}
+#clock{grid-column:1;font:400 34px/1.1 var(--serif);font-variant-numeric:tabular-nums}
+#clock small{font-size:17px;margin-inline-end:8px}
+#place{grid-column:1;font-size:14px}
+#btnMenu{grid-column:2;grid-row:1/3;align-self:end;font-size:14px;background:rgb(16 25 29/.6)}
+#feed{overflow-y:auto;padding:14px max(18px,env(safe-area-inset-right)) 26px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:9px;cursor:pointer;outline-offset:-3px;overscroll-behavior:contain}
+#feed>:first-child{margin-top:auto}
+#feed>*{flex:none;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.nar{font:400 17px/1.85 var(--serif);max-width:36em;margin-block:5px}
+.msg{align-self:flex-start;max-width:84%}
+.msg b{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:2px}
+.msg span{display:block;width:fit-content;background:var(--panel);border:1px solid var(--line);border-radius:3px 14px 14px;padding:8px 13px}
+.msg.me{align-self:flex-end}.msg.me span{background:var(--mine);border-color:#3f646a;border-radius:14px 3px 14px 14px;margin-inline-start:auto}
+.msg.wang span{background:#2a2a27;border-color:#56534a}
+.msg.run b{display:none}
+.voice{max-width:36em;font-family:var(--serif);font-size:17px;padding-inline-start:4.6em;position:relative}
+.voice b{position:absolute;left:0;font:500 14px/2 var(--sans);color:var(--teal)}
+.sys{align-self:center;text-align:center;font-size:14px;color:var(--dim);border-block:1px solid var(--line);padding:5px 14px;margin-block:6px}
+.look{font-size:14px;color:var(--lamp);margin-top:12px}
+.photo{width:min(62%,230px);aspect-ratio:4/5;border-radius:3px 14px 14px;background-size:cover;background-position:50% 30%;border:1px solid var(--line);position:relative;overflow:hidden}
+.photo small{position:absolute;inset:0 0 auto;display:flex;gap:7px;padding:3px 10px;font-size:11px;background:#0009}
+.photo small :first-child{margin-inline-end:auto}
+.sig{display:flex;gap:2px;align-items:end;height:10px;align-self:center}.sig i{width:3px;height:4px;background:#fff}.sig i+i{height:6px}.sig i+i+i{height:8px;opacity:.3}.sig i+i+i+i{height:10px}
+.dots{letter-spacing:3px;color:var(--dim)}
+#more{align-self:center;font-size:13px;color:var(--dim)}
+
+#acts{max-height:39vh;overflow-y:auto;padding:0 max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px}
+#acts:empty{padding:0}
+#acts p{width:100%;font-size:14px;color:var(--dim)}
+#acts button{flex:1 1 auto}
+#acts .new{border-color:var(--teal)}
+#acts .seen{color:var(--dim)}
+#acts .wide{flex-basis:100%;text-align:center}
+#acts .say{flex-basis:100%;background:var(--mine);border-color:#3f646a;border-radius:14px 3px 14px 14px}
+#acts .heavy{padding-block:14px;font-family:var(--serif);font-size:18px}
+#acts.aim button:not(.main){border-color:var(--lamp)}
+#bar{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:var(--ink)}
+#bar button{border:0;border-radius:0;background:none;text-align:center;font-size:15px;min-height:50px}
+#bar .on{color:var(--lamp)}
+
+#veil{z-index:5;position:fixed;inset:0;background:#070c0eb8}
+#sheet{z-index:6;position:fixed;inset:auto 0 0;margin:auto;max-width:620px;max-height:90%;display:flex;flex-direction:column;background:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+#sheet>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px}
+#sheet h2{font:700 21px/1.3 var(--serif)}
+#sheetB{overflow-y:auto;padding:2px 18px max(20px,env(safe-area-inset-bottom));display:grid;gap:14px;overscroll-behavior:contain}
+#sheetB h3{font-size:15px;font-weight:600;color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto;text-align:center}
+.on1,.row button[aria-pressed=true],.pick[aria-pressed=true],.nails button[aria-pressed=true]{background:var(--lamp)!important;border-color:var(--lamp)!important;color:#1c1408}
+.stack{display:grid;gap:8px}
+.tray{min-height:48px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;color:var(--dim)}
+.tray b{color:var(--paper);background:var(--mine);border-radius:5px;padding:5px 12px;font-weight:500}
+.dials{display:flex;justify-content:center;gap:14px}
+.dial{display:grid;justify-items:center;gap:6px}.dial output{font:400 46px/1.2 var(--serif);font-variant-numeric:tabular-nums}
+.dial button{width:64px;text-align:center}
+.gauge{height:32px;border:1px solid var(--line);position:relative;background:var(--panel)}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--teal);transition:width .25s}
+.gauge u{position:absolute;inset:-5px auto -5px;width:3px;background:#e2614c}
+.bad{border-inline-start:0;background:var(--panel);border-radius:6px;padding:10px 14px}
+.bad:empty{display:none}
+.bad b{color:var(--teal);font-weight:500}
+details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;min-height:32px;color:var(--teal)}
+details p{margin-top:8px;font-size:15px}details p b{color:var(--lamp);font-weight:500}
+.nails{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;background:#28343a;padding:14px;border:2px solid #46575c}
+.nails button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 38% 34%,#8d9a9b,#4b585b 62%)}
+.slot{display:grid;gap:6px}
+.item{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;width:100%}
+.pic{width:64px;height:64px;border-radius:5px;background-color:#22363d;background-size:300% 300%}
+.item small{display:block;color:var(--dim);font-size:14px}
+.map{display:flex;gap:3px}.map i{flex:1;aspect-ratio:1;border:1.5px solid var(--dim);display:grid;place-items:center;font:normal 13px var(--sans)}.map i:last-child{background:#05090a}
+.paper{background:#e4ddca;color:#26302f;border-radius:4px;padding:16px;font-family:var(--serif)}
+.pick{width:100%}.pick small{display:block;font-size:14px;opacity:.82}
+.logl{font-size:15px}.logl b{color:var(--teal);font-weight:500;margin-inline-end:6px}.logl.me b{color:var(--dim)}
+#card{position:fixed;inset:0;overflow-y:auto;background:var(--ink);display:grid;align-content:safe center;justify-items:center;gap:18px;padding:40px max(26px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom));animation:fade .7s}
+#card.art{background:linear-gradient(rgb(16 25 29/.15),rgb(16 25 29/.95) 62%);align-content:safe end}
+@keyframes fade{from{opacity:0}}
+#card>*{width:100%;max-width:30em}
+#card h2{font:400 34px/1.25 var(--serif)}
+#card .nar{animation:fade 1.1s both}
+#toasts{z-index:7;position:fixed;top:max(16px,env(safe-area-inset-top));inset-inline:16px;display:grid;justify-items:center;gap:8px;pointer-events:none}
+#toasts p{background:var(--paper);color:#1b2628;border-radius:5px;padding:8px 16px;font-size:15px;animation:toast 2.6s both}
+@keyframes toast{0%{opacity:0;transform:translateY(-8px)}10%,78%{opacity:1;transform:none}100%{opacity:0}}
+@media(min-width:900px){
+ #art{right:58%}#game{left:42%;background:var(--ink)}#game>header{height:auto;min-height:0;padding-top:22px;border-bottom:1px solid var(--line)}
+ #feed,#acts{padding-inline:max(34px,calc(50% - 320px))}#game>header{padding-inline:max(34px,calc(50% - 320px))}
+ #title{left:42%;justify-content:center}#title>div{margin-block:0;padding-bottom:30px}
+ #sheet{inset:0 0 0 42%;height:fit-content;border-bottom:1px solid var(--line);border-radius:12px}
+ #card,#card.art{left:42%;background:var(--ink);align-content:safe center}
+}
+@media(max-height:640px){#game>header{height:auto;min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#toasts p{animation-duration:2.6s!important}}
+</style>
+</head>
+<body>
+<div id="art" aria-hidden="true"><i id="ring"></i></div>
+
+<section id="title">
+  <div>
+    <h1>귓속말</h1>
+    <p>접속하시겠습니까?</p>
+  </div>
+  <nav>
+    <button id="btnGo" class="main">접속하기</button>
+    <button id="btnCont" hidden>이어하기</button>
+    <button id="btnBook">엔딩 도감</button>
+  </nav>
+  <p class="warn">이 게임에는 감금과 죽음에 대한 묘사가 있습니다.</p>
+  <p id="count" class="warn"></p>
+</section>
+
+<section id="game" hidden>
+  <header>
+    <p id="clock"></p>
+    <p id="place"></p>
+    <button id="btnMenu" aria-label="설정">설정</button>
+  </header>
+  <main id="feed" tabindex="0" aria-live="polite" aria-label="이야기"></main>
+  <div id="acts"></div>
+  <nav id="bar">
+    <button data-m="hint">힌트</button>
+    <button data-m="log">대화 기록</button>
+    <button data-m="bag">가방</button>
+  </nav>
+</section>
+
+<div id="veil" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
+  <header><h2 id="sheetT"></h2><button id="sheetX">닫기</button></header>
+  <div id="sheetB"></div>
+</section>
+<section id="card" role="dialog" aria-modal="true" hidden></section>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const STORY_VER = "d4079377";
+const STORY = {"ops":[{"k":"ch","n":1,"title":"달무리 온라인"},{"k":"bg","v":"02"},{"k":"place","v":"유진의 방"},{"k":"time","v":"화요일 23:00"},{"k":"say","w":null,"x":"밤 열한 시. 도면 한 장을 보내고 나면 하루가 끝난다. 정확히는, 일하는 하루가 끝난다."},{"k":"say","w":null,"x":"모니터 한쪽에 달이 뜬다. 달무리 온라인. 사람들이 자러 갈 시간에 나는 이리로 온다."},{"k":"hub","id":"h6","items":[{"label":"책상","pc":7,"end":8,"opt":true,"after":null},{"label":"벽의 액자","pc":9,"end":10,"opt":true,"after":null},{"label":"창밖","pc":11,"end":12,"opt":true,"after":null},{"label":"게임 공지","pc":13,"end":14,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":15},{"k":"say","w":null,"x":"치수를 고친 도면 세 장. 전부 남의 가게 선반이다. 한때는 선반이 아니라 비밀 문을 그렸다."},{"k":"ret"},{"k":"say","w":null,"x":"방탈출 카페 '세 번째 열쇠' 개업 날 찍은 사진. 사진 속 간판은 아직 새것이다. 카페는 4년 전 겨울에 문을 닫았다."},{"k":"ret"},{"k":"say","w":null,"x":"구름이 낮다. 주말에 큰비가 온다고 했다."},{"k":"ret"},{"k":"say","w":null,"x":"\"매주 일요일 새벽 2시, 정기 점검이 있습니다. 점검 5분 전부터 일반 채팅과 귓속말이 끊기며, 봉인 귓속말만 한 통 보낼 수 있습니다.\""},{"k":"ret"},{"k":"drop"},{"k":"say","w":null,"x":"물방울 떨어지는 소리. 이 게임에서 귓속말이 왔다는 신호다."},{"k":"say","w":"모래시계","x":"밤님 왔다!"},{"k":"say","w":"모래시계","x":"오늘은 진짜 깨요. 저 물약 서른 개 샀어요"},{"k":"say","w":"늦은밤","x":"지난주에도 그 말 했잖아요."},{"k":"say","w":"모래시계","x":"지난주엔 스무 개였어요 ㅋㅋ"},{"k":"say","w":null,"x":"모래시계. 석 달 전 초보 마을에서 길을 묻던 사람이다. 길을 알려 줬더니 그다음 날도, 또 그다음 날도 같은 자리에 서 있었다."},{"k":"say","w":null,"x":"어느새 그 사람이 접속하는 시간에 맞춰 일을 끝내게 되었다."},{"k":"choice","id":"c23","opts":["어제는 안 보이던데요?","물약 값은 누가 냈어요?"],"imp":false,"to":[24,29]},{"k":"say","w":"모래시계","x":"아 어제요"},{"k":"say","w":"모래시계","x":"챙겨야 하는 날이 있어서요. 1년에 한 번"},{"k":"say","w":"늦은밤","x":"생일?"},{"k":"say","w":"모래시계","x":"비슷한 거요"},{"k":"jmp","to":35},{"k":"say","w":"모래시계","x":"길드 창고요"},{"k":"say","w":"늦은밤","x":"그거 훔친 거 아니에요?"},{"k":"say","w":"모래시계","x":"빌린 거죠. 어제는 저 챙길 게 있어서 못 왔으니까, 어제 몫까지 두 배로 빌렸어요"},{"k":"say","w":"늦은밤","x":"어제 무슨 날이었어요?"},{"k":"say","w":"모래시계","x":"1년에 한 번 있는 날요. 별거 아니에요"},{"k":"jmp","to":35},{"k":"bg","v":"03"},{"k":"place","v":"달무리 온라인, 달의 제단"},{"k":"say","w":null,"x":"두 사람이 서로 다른 문으로 갈라져야 하는 던전이다. 상대가 보는 것을 나는 볼 수 없다. 그래서 아무도 혼자서는 깨지 못한다."},{"k":"say","w":"시스템","x":"[달의 제단] 두 모험가가 갈라졌습니다. 이곳에서는 서로의 화면을 볼 수 없습니다."},{"k":"say","w":"모래시계","x":"저 왼쪽 방이에요. 돌판이 하나 있어요"},{"k":"say","w":"늦은밤","x":"전 오른쪽. 벽화랑 제단이요. 제단에 단추가 네 개 있는데 글자만 적혀 있어요. 상현, 하현, 보름, 그믐."},{"k":"say","w":"모래시계","x":"오 제 돌판에도 그 글자 있어요"},{"k":"hub","id":"h42","items":[{"label":"벽화","pc":43,"end":44,"opt":false,"after":null},{"label":"제단","pc":45,"end":46,"opt":false,"after":null},{"label":"돌판에 대해 묻는다","pc":47,"end":53,"opt":false,"after":null}],"uses":[],"all":null,"puz":1,"go":"계속","end":54},{"k":"say","w":null,"x":"그림 네 칸이 이어져 있다. 첫 칸은 가득 찬 달. 둘째 칸은 왼쪽 절반만 밝은 달. 셋째 칸은 새까만 원. 넷째 칸은 오른쪽 절반만 밝은 달. 아래에 글이 있다. \"가득 찬 빛이 줄어 사라졌다가, 절반을 되찾는다.\""},{"k":"ret"},{"k":"say","w":null,"x":"단추 네 개. 상현, 하현, 보름, 그믐. 순서를 틀리면 제단의 불이 꺼진다."},{"k":"ret"},{"k":"say","w":"모래시계","x":"읽어 줄게요"},{"k":"say","w":"모래시계","x":"둥근 달은 보름. 까만 달은 그믐"},{"k":"say","w":"모래시계","x":"오른쪽이 밝은 반달은 상현, 왼쪽이 밝은 반달은 하현"},{"k":"say","w":"모래시계","x":"밤님 벽화엔 뭐가 있어요? 전 이름만 있고 순서가 없어요"},{"k":"say","w":"늦은밤","x":"전 순서만 있고 이름이 없네요."},{"k":"say","w":"모래시계","x":"우리 반씩 갖고 있네"},{"k":"ret"},{"k":"say","w":null,"x":"돌문이 갈라지고 두 방이 하나가 된다. 저쪽에서 작은 캐릭터가 두 팔을 흔들며 뛰어온다."},{"k":"say","w":"모래시계","x":"깼다!!!!"},{"k":"say","w":"모래시계","x":"밤님 천재"},{"k":"say","w":"늦은밤","x":"읽어 준 사람이 천재죠."},{"k":"say","w":"시스템","x":"보상을 얻었습니다."},{"k":"item","n":"달빛 랜턴","x":"푸른 빛이 도는 등. \"눈에 보이지 않게 남긴 표시를 비춘다.\""},{"k":"say","w":"모래시계","x":"랜턴은 밤님 가져요. 저는 봉인지 한 장 나왔어요"},{"k":"say","w":"모래시계","x":"이것도 밤님 줄게요"},{"k":"item","n":"달빛 봉인지","x":"봉인 귓속말을 보낼 때 쓰는 종이. 한 통에 한 사람, 또는 길드 전체에게 보낸다. 그림이나 기록을 세 개까지 붙일 수 있다."},{"k":"say","w":"늦은밤","x":"이거 비싼 건데요. 모래님은요?"},{"k":"say","w":"모래시계","x":"전 귓속말할 사람이 밤님밖에 없어서 괜찮아요"},{"k":"say","w":"모래시계","x":"나중에 진짜 중요한 말 있을 때 써요"},{"k":"say","w":"모래시계","x":"아끼다 못 쓰지 말고"},{"k":"bg","v":"04"},{"k":"place","v":"달무리 온라인, 모닥불"},{"k":"say","w":null,"x":"던전 앞 모닥불에 둘이 나란히 앉는다. 여기서는 할 일이 없다. 그게 좋다."},{"k":"say","w":"모래시계","x":"밤님 옛날 얘기 해 줘요. 방탈출 만들던 거"},{"k":"say","w":"늦은밤","x":"또요?"},{"k":"say","w":"모래시계","x":"그거 재밌단 말이에요. 문은 직접 다 그렸어요?"},{"k":"say","w":"늦은밤","x":"네. 속에 들어가는 장치만요. 겉은 꾸미는 사람이 따로 했고."},{"k":"say","w":"모래시계","x":"그럼 밤님이 그린 줄 모르고 쓰는 사람도 있겠네요"},{"k":"say","w":"늦은밤","x":"도면에 서명은 해요. 근데 누가 그런 걸 보겠어요."},{"k":"say","w":"모래시계","x":"저는 볼 것 같은데"},{"k":"choice","id":"c77","opts":["제일 아끼던 장치 이야기를 한다","제일 지키던 규칙 이야기를 한다"],"imp":false,"to":[78,82]},{"k":"say","w":"늦은밤","x":"톱니로 여는 문이요. 작은 톱니를 돌리면 큰 톱니가 천천히 따라 돌아요. 손님들이 다 숨을 참고 봤어요."},{"k":"say","w":"모래시계","x":"와 보고 싶다"},{"k":"say","w":"늦은밤","x":"그리고 어떤 문이든, 안에 있는 사람이 스스로 열 수 있는 장치를 하나씩 뒀어요. 갇히는 놀이지, 진짜로 가두는 게 아니니까."},{"k":"jmp","to":89},{"k":"say","w":"늦은밤","x":"어떤 문이든, 안에 있는 사람이 스스로 열 수 있는 장치를 하나 둘 것. 갇히는 놀이지, 진짜로 가두는 게 아니니까."},{"k":"say","w":"늦은밤","x":"톱니로 여는 문 하나 그리는 데 한 달이 걸렸는데, 그중 열흘이 그 장치였어요."},{"k":"say","w":"모래시계","x":"모든 문에요?"},{"k":"say","w":"늦은밤","x":"모든 문에."},{"k":"say","w":"모래시계","x":"하나도 빠짐없이?"},{"k":"say","w":"늦은밤","x":"하나도 빠짐없이요."},{"k":"jmp","to":89},{"k":"say","w":null,"x":"모닥불이 타는 소리만 난다. 모래시계는 한참 뒤에야 다음 말을 쳤다."},{"k":"say","w":"모래시계","x":"좋은 규칙이네요"},{"k":"say","w":"시스템","x":"[길드] 서리 님이 접속했습니다."},{"k":"say","w":"서리","x":"두 분 또 같이 있네"},{"k":"say","w":"서리","x":"모래시계 님, 어디 사는지 아직도 안 알려 줬어요"},{"k":"say","w":"모래시계","x":"아 길마님 ㅋㅋ 비밀이에요"},{"k":"say","w":"서리","x":"혼자 살아요? 토요일 저녁엔 집에 있죠?"},{"k":"say","w":null,"x":"길드 채팅이 조용해졌다. 서리는 이 길드를 만든 사람이다. 친절하지만 가끔 이렇게 사람을 멈칫하게 한다."},{"k":"choice","id":"c97","opts":["대신 말을 돌린다","지켜본다"],"imp":false,"to":[98,102]},{"k":"say","w":"늦은밤","x":"길마님, 창고에 물약이 비었던데요."},{"k":"say","w":"서리","x":"뭐? 누가"},{"k":"say","w":"모래시계","x":"ㅋㅋㅋㅋ 저 자러 갈게요"},{"k":"jmp","to":105},{"k":"say","w":"모래시계","x":"저 이제 자야 해서요! 다들 잘 자요"},{"k":"say","w":"서리","x":"아니 대답은 하고 가지"},{"k":"jmp","to":105},{"k":"say","w":null,"x":"귓속말이 하나 더 왔다."},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"주말에 비 많이 온대요. 우산 챙겨요"},{"k":"say","w":"늦은밤","x":"전 집 밖에 잘 안 나가요."},{"k":"say","w":"모래시계","x":"아 맞다 ㅋㅋ 그럼 저나 챙길게요"},{"k":"say","w":"시스템","x":"모래시계 님이 접속을 끊었습니다."},{"k":"bg","v":"05"},{"k":"place","v":"유진의 방"},{"k":"time","v":"토요일 21:40"},{"k":"say","w":null,"x":"수요일, 목요일, 금요일. 모래시계는 접속하지 않았다. 토요일 저녁부터 비가 쏟아졌다."},{"k":"say","w":null,"x":"밤 아홉 시 사십 분."},{"k":"drop"},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"있어요?"},{"k":"say","w":"늦은밤","x":"오랜만이네요. 바빴어요?"},{"k":"say","w":"모래시계","x":"저 이상한 데 있어요"},{"k":"say","w":"모래시계","x":"모르는 집인데 문이 잠겼어요"},{"k":"say","w":"모래시계","x":"도와주세요"},{"k":"chend","lines":["나는 문 여는 일을 오래 했다. 돈을 내고 갇힌 사람들이 웃으면서 나를 불렀다. 여기요, 힌트 주세요.","그날 밤에는 아무도 웃지 않았다. 화면 속 다섯 글자가 물방울처럼 또렷했다.","도와주세요. 나는 의자를 바짝 당겨 앉았다."]},{"k":"ch","n":2,"title":"비 오는 밤"},{"k":"bg","v":"05"},{"k":"place","v":"유진의 방"},{"k":"time","v":"토요일 21:41"},{"k":"say","w":"늦은밤","x":"장난이에요?"},{"k":"say","w":"모래시계","x":"아니에요"},{"k":"say","w":"모래시계","x":"저 지금 손 떨려서 오타 나요"},{"k":"say","w":"늦은밤","x":"전화는요? 경찰에 먼저 전화해요."},{"k":"say","w":"모래시계","x":"휴대폰을 집주인이 가져갔어요. 여기 낡은 태블릿이 하나 있는데 되는 게 이 게임밖에 없어요"},{"k":"say","w":"모래시계","x":"다른 건 다 비밀번호 걸려 있어요"},{"k":"say","w":null,"x":"낯선 집의 짐 정리를 돕는 아르바이트였다고 했다. 역 앞에서 승합차를 탔고, 창이 가려져 있어 어디로 왔는지 모른다고. 일을 시작하기 전에 휴대폰을 맡겼는데, 짐을 나르다 돌아보니 집에는 혼자였고 문은 잠겨 있었다고."},{"k":"choice","id":"c135","opts":["다친 데는 없어요?","옆에 누가 있어요?"],"imp":false,"to":[136,138]},{"k":"say","w":"모래시계","x":"없어요. 그냥 무서워요"},{"k":"jmp","to":140},{"k":"say","w":"모래시계","x":"아무도 없어요. 근데 누가 올까 봐 자꾸 뒤를 보게 돼요"},{"k":"jmp","to":140},{"k":"say","w":"늦은밤","x":"알겠어요. 제가 계속 여기 있을게요. 지금 있는 방이 어떻게 생겼는지 천천히 말해 줘요."},{"k":"say","w":"모래시계","x":"네"},{"k":"say","w":"모래시계","x":"밤님이 있어서 다행이다"},{"k":"say","w":null,"x":"화면을 볼 수 없는 던전. 나흘 전 우리가 깬 것과 똑같았다. 다른 점은 하나, 돌이 떨어지면 진짜로 다친다."},{"k":"say","w":"시스템","x":"[대화 기록]이 열렸습니다. 모래시계가 전해 준 방의 모습이 여기에 남습니다."},{"k":"say","w":"늦은밤","x":"창문은요?"},{"k":"say","w":"모래시계","x":"없어요. 근데 빗소리는 엄청 크게 들려요. 바로 옆에서 쏟아지는 것 같아요"},{"k":"say","w":"늦은밤","x":"문은 몇 개예요?"},{"k":"say","w":"모래시계","x":"두 개요. 큰 문은 열쇠 구멍만 있고 꿈쩍도 안 해요"},{"k":"say","w":"모래시계","x":"반대쪽에 작은 문이 있는데 숫자 세 개 맞추는 자물쇠가 달렸어요. 이쪽을 해 봐야 할 것 같아요"},{"k":"hub","id":"h150","items":[{"label":"큰 문","pc":151,"end":152,"opt":true,"after":null},{"label":"작은 문","pc":153,"end":154,"opt":false,"after":null},{"label":"신발장","pc":155,"end":157,"opt":false,"after":null},{"label":"우산꽂이","pc":158,"end":159,"opt":false,"after":null},{"label":"장화","pc":160,"end":161,"opt":false,"after":null},{"label":"벽시계 셋","pc":162,"end":164,"opt":false,"after":null}],"uses":[{"item":"긴 구둣주걱","target":"장화","pc":167}],"all":165,"puz":2,"go":"계속","end":172},{"k":"say","w":"모래시계","x":"열쇠가 없으면 안 될 것 같아요. 두꺼운 나무예요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"숫자 돌리는 거 세 개요. 전부 0에 맞춰져 있어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"신발장이 있어요. 남자 구두만 여러 켤레고 다 먼지투성이예요. 맨 아래 칸에 긴 구둣주걱이 있어요. 팔뚝만 해요"},{"k":"item","n":"긴 구둣주걱","x":"끝이 갈고리처럼 살짝 굽은 쇠 주걱."},{"k":"ret"},{"k":"say","w":"모래시계","x":"우산이 세 개. 다 말랐어요. 옆에 무릎까지 오는 장화도 한 켤레 있고요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"한쪽 속에 뭐가 껴 있어요. 종이 같은데 손이 끝까지 안 닿아요. 거꾸로 털어도 안 빠져요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"벽에 시계가 세 개 나란히 걸렸는데 다 멈췄어요. 밑에 도시 이름이 있어요. 왼쪽부터 서울, 런던, 뉴욕"},{"k":"say","w":"모래시계","x":"서울은 4시, 런던은 7시, 뉴욕은 2시. 분침은 전부 12에 있어요"},{"k":"ret"},{"k":"say","w":null,"x":"창고 같은 방이라고 생각했다. 신발장에 우산에 멈춘 시계. 쓰지 않는 물건을 한데 몰아 둔 방."},{"k":"ret"},{"k":"say","w":"모래시계","x":"됐다! 주걱으로 긁어 올렸어요"},{"k":"got","n":"긴 구둣주걱"},{"k":"say","w":"모래시계","x":"엽서예요. 비행기 그림이 있고 뒤에 손글씨가 있어요"},{"k":"say","w":"모래시계","x":"\"뉴욕을 떠나 런던을 거쳐, 마침내 서울로 돌아왔다. 시간은 거기 두고 왔다.\""},{"k":"ret"},{"k":"say","w":"모래시계","x":"열렸어요!!"},{"k":"say","w":"모래시계","x":"진짜 열렸어요 밤님"},{"k":"say","w":"늦은밤","x":"잘했어요. 천천히 문 너머를 봐요. 발 딛기 전에 바닥부터."},{"k":"say","w":"모래시계","x":"복도예요. 좁고 길어요. 불이 하나도 안 켜져요"},{"k":"say","w":"모래시계","x":"태블릿 불빛으로 보고 있어요"},{"k":"say","w":"늦은밤","x":"소리는요?"},{"k":"say","w":"모래시계","x":"빗소리가 좀 작아졌어요. 그치려나 봐요"},{"k":"hub","id":"h179","items":[{"label":"복도 끝 문","pc":180,"end":181,"opt":false,"after":null},{"label":"배전함","pc":182,"end":184,"opt":false,"after":null},{"label":"스티커","pc":185,"end":186,"opt":false,"after":null},{"label":"바닥","pc":187,"end":188,"opt":true,"after":null}],"uses":[],"all":189,"puz":3,"go":"계속","end":194},{"k":"say","w":"모래시계","x":"손잡이가 없는 문이에요. 옆에 둥근 계기판이 있고 바늘이 0에 있어요. 7에 빨간 줄이 그어져 있고요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"벽에 쇠로 된 함이 있어요. 스위치가 네 개. 가, 나, 다, 라"},{"k":"say","w":"모래시계","x":"스위치 밑에 숫자가 적혀 있어요. 가는 3, 나는 4, 다는 5, 라는 2"},{"k":"ret"},{"k":"say","w":"모래시계","x":"뚜껑 안쪽에 노란 스티커가 있어요. \"가와 나는 함께 켜지 않는다. 다는 라를 먼저 켠 다음에.\""},{"k":"ret"},{"k":"say","w":"모래시계","x":"가장자리는 먼지가 두꺼운데 가운데만 깨끗해요. 자주 다니는 길인가 봐요"},{"k":"ret"},{"k":"say","w":"늦은밤","x":"스위치를 켜면 그 숫자만큼 바늘이 움직일 거예요. 빨간 줄에 정확히 맞춰야 하는 거고."},{"k":"say","w":"모래시계","x":"넘으면요?"},{"k":"say","w":"늦은밤","x":"옛날 장치면 차단기가 떨어질 거예요. 안 다치게 손은 마른 채로 해요."},{"k":"say","w":"모래시계","x":"네. 옷에 닦았어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"7이에요. 딱 7"},{"k":"say","w":"모래시계","x":"문이 저절로 열렸어요. 불도 켜졌어요"},{"k":"say","w":"모래시계","x":"아 불빛 보니까 살 것 같다"},{"k":"say","w":"늦은밤","x":"숨 크게 쉬어요. 세 번만."},{"k":"say","w":"모래시계","x":"후"},{"k":"say","w":"모래시계","x":"하"},{"k":"say","w":"모래시계","x":"후"},{"k":"say","w":"모래시계","x":"ㅋㅋ 채팅으로 숨 쉬니까 웃기다"},{"k":"say","w":null,"x":"웃는 글자를 보고 나도 처음으로 등을 기댔다."},{"k":"say","w":"모래시계","x":"다음 방이 보여요. 소파도 있고 벽난로도 있어요"},{"k":"say","w":"늦은밤","x":"사람은요?"},{"k":"say","w":"모래시계","x":"없어요. 아무도"},{"k":"say","w":"모래시계","x":"가 볼게요"},{"k":"chend","lines":["문 두 개가 열렸다. 그 사람은 무사히 다음 방으로 갔다.","비는 우리 집 창에도 내리고 있었다. 작아지지 않았다. 여기와 그곳은 하늘이 다른가 보다고 생각했다.","그때 나는 잘하고 있다고 믿었다."]},{"k":"ch","n":3,"title":"응접실"},{"k":"bg","v":"05"},{"k":"place","v":"유진의 방"},{"k":"time","v":"토요일 22:25"},{"k":"say","w":null,"x":"밤 열 시 이십오 분. 모래시계가 응접실을 한 바퀴 도는 동안 나는 112를 눌렀다."},{"k":"say","w":"112","x":"긴급신고 112입니다."},{"k":"say","w":"유진","x":"친구가 낯선 집에 갇혔어요. 집주인이 휴대폰을 빼앗고 문을 잠갔대요."},{"k":"say","w":"112","x":"친구분 성함이 어떻게 되세요?"},{"k":"say","w":"유진","x":"모래시계요."},{"k":"say","w":null,"x":"말하고 나서야 그게 이름이 아니라는 걸 알았다."},{"k":"say","w":"112","x":"본명이나 전화번호, 계신 곳 주소는요?"},{"k":"say","w":"유진","x":"몰라요. 게임에서 만난 사이라서요. 지금도 게임으로 대화하고 있어요."},{"k":"say","w":"112","x":"접수는 해 두겠습니다. 위치를 알 만한 게 나오면 바로 다시 전화 주세요. 게임 회사에는 확인을 요청하겠지만, 주말 밤이라 시간이 걸립니다."},{"k":"say","w":null,"x":"석 달을 매일 밤 이야기했다. 좋아하는 라면도, 싫어하는 벌레도 안다. 이름은 몰랐다."},{"k":"say","w":"늦은밤","x":"신고했어요. 근데 주소를 알아야 한대요. 거기 우편물이나 주소 적힌 거 없어요?"},{"k":"say","w":"모래시계","x":"아직은 안 보여요. 찾아볼게요"},{"k":"say","w":"모래시계","x":"신고해 줘서 고마워요"},{"k":"say","w":"늦은밤","x":"이름을 물어보는데 대답을 못 했어요."},{"k":"say","w":"모래시계","x":"..."},{"k":"say","w":"모래시계","x":"모래시계 맞아요. 여기선요"},{"k":"say","w":null,"x":"잠깐 손이 멈췄다. 겁에 질린 사람이 이름을 말하지 않는다."},{"k":"choice","id":"c229","opts":["솔직히 좀 이상하다고 말한다","묻지 않고 기다린다"],"imp":false,"to":[230,232]},{"k":"say","w":"늦은밤","x":"미안한데, 하나만 물을게요. 이거 진짜예요?"},{"k":"jmp","to":234},{"k":"say","w":null,"x":"내가 아무 말도 하지 않자 모래시계가 먼저 말했다."},{"k":"jmp","to":234},{"k":"say","w":"모래시계","x":"저 의심하죠"},{"k":"say","w":"모래시계","x":"이해해요. 저라도 그럴 거예요"},{"k":"say","w":"모래시계","x":"이 태블릿 집주인 거잖아요. 대화가 남을까 봐 이름을 못 쓰겠어요. 그 사람이 제 이름 갖고 집을 찾아올까 봐"},{"k":"say","w":"모래시계","x":"토요일에 일하러 온 것도 멍청했고 휴대폰 준 것도 멍청했어요"},{"k":"say","w":"모래시계","x":"근데 무서운 건 진짜예요"},{"k":"say","w":null,"x":"그럴듯한 말이라서가 아니었다. 마지막 줄이 유난히 늦게 올라왔기 때문에 나는 믿었다."},{"k":"say","w":"늦은밤","x":"미안해요. 이제 안 물을게요."},{"k":"say","w":"모래시계","x":"물어봐 줘서 오히려 나아요"},{"k":"say","w":"늦은밤","x":"집주인은 언제 올 것 같아요?"},{"k":"say","w":"모래시계","x":"내일 아침이요. 아까 통화하는 걸 들었어요. 오늘은 멀리서 자고 온다고"},{"k":"say","w":"늦은밤","x":"그럼 그 전에 끝내요."},{"k":"say","w":null,"x":"모래시계가 방을 살피는 동안 길드 기록을 열었다. 마음에 걸리는 사람이 있었다."},{"k":"hub","id":"h246","items":[{"label":"길드 채팅 기록","pc":247,"end":248,"opt":false,"after":null},{"label":"11월 10일 대화","pc":249,"end":250,"opt":false,"after":null},{"label":"접속 기록","pc":251,"end":252,"opt":false,"after":null},{"label":"서리에게 귓속말","pc":253,"end":254,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":255},{"k":"say","w":null,"x":"서리가 모래시계의 사는 곳을 물은 날. 9월 30일, 10월 21일, 11월 3일, 11월 10일. 네 번이다."},{"k":"ret"},{"k":"say","w":null,"x":"\"혼자 살아요? 토요일 저녁엔 집에 있죠?\" 오늘이 그 토요일이다."},{"k":"ret"},{"k":"say","w":null,"x":"서리의 마지막 접속은 오늘 낮 두 시. 밤마다 있던 사람이 오늘은 없다."},{"k":"ret"},{"k":"say","w":null,"x":"\"지금 어디예요?\" 하고 보냈다. 답이 없다."},{"k":"ret"},{"k":"say","w":"늦은밤","x":"혹시 집주인 목소리, 들어 본 적 있는 목소리였어요?"},{"k":"say","w":"모래시계","x":"아뇨. 왜요?"},{"k":"say","w":"늦은밤","x":"서리 님이 자꾸 사는 곳을 물었잖아요. 오늘 접속도 안 했고요."},{"k":"say","w":"모래시계","x":"길마님이요?"},{"k":"say","w":"모래시계","x":"모르겠어요... 집주인은 나이가 많았어요. 근데 태워 준 사람은 얼굴을 못 봤어요"},{"k":"say","w":null,"x":"서리의 이름 옆에 물음표를 적었다. 손이 차가웠다."},{"k":"say","w":"모래시계","x":"응접실은 이래요. 벽난로, 소파, 큰 책상. 그리고 벽에 그림이 네 개"},{"k":"say","w":"모래시계","x":"안쪽에 문이 하나 있는데 이번에도 손잡이가 없어요"},{"k":"say","w":"모래시계","x":"빗소리는 이제 귀를 기울여야 들려요"},{"k":"hub","id":"h264","items":[{"label":"그림 액자","pc":265,"end":266,"opt":false,"after":null},{"label":"벽의 새 그림","pc":267,"end":268,"opt":false,"after":null},{"label":"벽의 등대 그림","pc":269,"end":270,"opt":false,"after":null},{"label":"벽의 배 그림","pc":271,"end":272,"opt":false,"after":null},{"label":"벽의 나무 그림","pc":273,"end":274,"opt":false,"after":null},{"label":"소파 위 도록","pc":275,"end":277,"opt":false,"after":null},{"label":"책상 위 쪽지","pc":278,"end":279,"opt":false,"after":null},{"label":"책상 서랍","pc":280,"end":281,"opt":true,"after":null},{"label":"벽난로","pc":282,"end":283,"opt":true,"after":null}],"uses":[],"all":null,"puz":4,"go":"계속","end":284},{"k":"say","w":"모래시계","x":"새, 등대, 배, 나무. 액자를 누르면 살짝 눌렸다가 돌아와요. 단추 같아요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"하얀 새예요. 왼쪽을 보고 있어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"바닷가 등대. 해가 등대 왼쪽에 떠 있어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"돛이 두 개 달린 배요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"열매가 다섯 개 달린 나무"},{"k":"ret"},{"k":"say","w":"모래시계","x":"경매 도록이에요. 그림이랑 항아리 같은 게 번호랑 같이 실렸어요. 앞에 \"번호는 경매에 나온 차례입니다\"라고 적혀 있고"},{"k":"say","w":"모래시계","x":"벽에 있는 그림도 다 있어요. 새는 12번, 흰 새가 왼쪽을 본다. 등대는 27번, 등대 오른쪽으로 해가 진다. 배는 31번, 돛 두 개. 나무는 45번, 열매 다섯 개"},{"k":"ret"},{"k":"say","w":"모래시계","x":"꾹꾹 눌러쓴 글씨예요. \"먼저 온 것부터. 가짜는 건드리지 않는다.\""},{"k":"ret"},{"k":"say","w":"모래시계","x":"잠겼어요. 열쇠 구멍도 없어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"재가 차가워요. 오래 안 쓴 것 같아요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"서랍이 열렸어요! 안쪽 문도 같이요"},{"k":"say","w":"모래시계","x":"서랍에 문진이 있어요. 종이 누르는 거. 까맣고 엄청 무거워요"},{"k":"say","w":"모래시계","x":"어 책상 못에 철썩 붙었어요. 자석이에요 이거"},{"k":"item","n":"자석 문진","x":"손바닥만 한 검은 자석. 한번 붙으면 두 손으로 떼어야 한다."},{"k":"say","w":"늦은밤","x":"가져가요. 무거워도."},{"k":"say","w":"모래시계","x":"네. 도록도 챙길게요. 아깐 도움 됐으니까"},{"k":"say","w":"늦은밤","x":"등대 그림은 왜 가짜일까요. 진짜를 두면 되는데."},{"k":"say","w":"모래시계","x":"그러게요"},{"k":"say","w":"모래시계","x":"돈 많은 사람들은 이상해요"},{"k":"say","w":"모래시계","x":"안쪽은 작은 방이에요. 벽이 전부 천으로 덮였어요. 되게 조용해요"},{"k":"say","w":"모래시계","x":"이제 비 그쳤나 봐요. 아무 소리도 안 나요"},{"k":"hub","id":"h295","items":[{"label":"종 셋","pc":296,"end":297,"opt":false,"after":null},{"label":"종을 쳐 본다","pc":298,"end":299,"opt":false,"after":null},{"label":"오르골","pc":300,"end":302,"opt":false,"after":null},{"label":"벽의 천","pc":303,"end":306,"opt":false,"after":null}],"uses":[],"all":null,"puz":5,"go":"계속","end":307},{"k":"say","w":"모래시계","x":"천장에 종이 세 개 매달려 있어요. 큰 빨간 종, 중간 파란 종, 작은 노란 종"},{"k":"ret"},{"k":"say","w":"모래시계","x":"빨강은 낮은 소리, 파랑은 중간, 노랑은 높은 소리요. 귀가 찡해요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"상자에 오르골이 있어요. 태엽이 없어서 안 돌아가요. 뚜껑에 악보 비슷한 게 새겨져 있어요. 점 네 개인데 높이가 달라요"},{"k":"say","w":"모래시계","x":"첫 번째 점이 제일 낮고, 두 번째는 제일 높고, 세 번째는 가운데, 네 번째는 다시 제일 높아요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"천 뒤에 커다란 나무판이 있어요. 둘레에 쇠틀이 나사로 박혀 있는데 나사 머리에 초승달처럼 휜 홈이 있어요. 손톱으로 누른 자국 같아요"},{"k":"say","w":"늦은밤","x":"집주인 취향인가 보네요."},{"k":"say","w":"모래시계","x":"그런가 봐요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"판이 옆으로 밀렸어요"},{"k":"say","w":"모래시계","x":"종 밑에서 뭐가 툭 떨어졌어요. 손잡이? 태엽 감는 거 같은 거요"},{"k":"item","n":"태엽 손잡이","x":"네모난 구멍이 난 쇠 손잡이. 어딘가의 축에 끼우는 물건이다."},{"k":"say","w":"모래시계","x":"판 뒤는 좁은 통로고 끝에 문이 있어요"},{"k":"say","w":"모래시계","x":"근데 이 문은 좀 달라요. 톱니바퀴가 잔뜩 있어요. 말로 설명을 못 하겠어요"},{"k":"say","w":"늦은밤","x":"그려 줄 수는 없고... 사진은 안 돼요?"},{"k":"say","w":"모래시계","x":"게임에 화면 캡처 올리는 거 있잖아요. 카메라 켜고 그 화면을 캡처하면 될 것 같아요"},{"k":"say","w":"모래시계","x":"잠깐만요"},{"k":"say","w":null,"x":"작은 동그라미가 돌았다. 밤 열한 시 오 분, 사진이 떴다."},{"k":"time","v":"토요일 23:05"},{"k":"photo","v":"06"},{"k":"say","w":null,"x":"어두운 통로. 불빛에 번들거리는 톱니. 덮개를 고정한 나사 네 개."},{"k":"say","w":null,"x":"나사마다 초승달이 새겨져 있었다."},{"k":"chend","lines":["글로 들었을 때는 흘려들었다. 초승달처럼 휜 홈. 세상에 그런 나사가 얼마나 많겠는가.","많지 않다. 그 홈에 맞는 드라이버는 내가 알기로 세상에 두 개뿐이다.","하나는 3년 전에 상자에 담아 보냈고, 하나는 내 서랍에 있다."]},{"k":"ch","n":4,"title":"낡은 도면"},{"k":"bg","v":"05"},{"k":"place","v":"유진의 방"},{"k":"time","v":"토요일 23:06"},{"k":"hub","id":"h325","items":[{"label":"모래시계의 사진","pc":326,"end":327,"opt":true,"after":null},{"label":"사진 속 나사","pc":328,"end":329,"opt":false,"after":null},{"label":"책상 서랍","pc":330,"end":331,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":332},{"k":"say","w":null,"x":"톱니 덮개를 찍은 화면. 맨 위에 작은 글자가 한 줄 있다. 통신사 이름, 안테나 두 칸, 배터리 61%, 23:05."},{"k":"ret"},{"k":"say","w":null,"x":"넓은 머리에 초승달 홈. 홈의 끝이 살짝 들려 있다. 처음 깎을 때 손이 미끄러져 생긴 버릇이다."},{"k":"ret"},{"k":"say","w":null,"x":"초승달 날이 달린 드라이버. 자루에 내 이름 첫 글자가 새겨져 있다. 사진 위에 대 보니 날과 홈이 꼭 맞는다."},{"k":"ret"},{"k":"say","w":null,"x":"손님이 장치를 함부로 뜯지 못하게 하려고 만든 나사였다. 카페에서 썼고, 카페가 문을 닫은 뒤로는 딱 한 번 썼다."},{"k":"drop"},{"k":"say","w":"모래시계","x":"밤님? 사진 갔어요?"},{"k":"choice","id":"c335","opts":["저 나사, 제가 만든 거예요","이런 장치를 본 적 있어요"],"imp":false,"to":[336,343]},{"k":"say","w":"모래시계","x":"네?"},{"k":"say","w":"모래시계","x":"밤님이요?"},{"k":"say","w":"늦은밤","x":"저도 무슨 일인지 모르겠어요. 확인하고 올게요."},{"k":"say","w":"모래시계","x":"..."},{"k":"say","w":"모래시계","x":"네. 기다릴게요"},{"k":"say","w":"모래시계","x":"밤님이 만든 거면 열 수 있는 거잖아요. 그쵸"},{"k":"jmp","to":347},{"k":"say","w":"모래시계","x":"어디서요?"},{"k":"say","w":"늦은밤","x":"예전에 일할 때요. 도면을 찾아보면 열 수 있을 것 같아요."},{"k":"say","w":"모래시계","x":"네. 기다릴게요"},{"k":"jmp","to":347},{"k":"say","w":null,"x":"거짓말은 아니었다. 다 말하지 않았을 뿐이다. 나중에 알았지만, 그날 밤 우리는 둘 다 그랬다."},{"k":"say","w":null,"x":"회색 우비를 꺼내고, 게임을 휴대폰으로 옮겨 켰다. 옛 공방은 걸어서 십오 분 거리였다."},{"k":"bg","v":"07"},{"k":"place","v":"옛 공방"},{"k":"time","v":"토요일 23:25"},{"k":"say","w":null,"x":"밤 열한 시 이십오 분. 지하로 내려가는 계단에 빗물이 흐르고 있었다. 카페가 있던 건물이다. 지하 공방은 창고값만 내고 아직 빌려 쓴다. 마지막으로 온 게 재작년 여름이다."},{"k":"hub","id":"h353","items":[{"label":"작업대","pc":354,"end":355,"opt":true,"after":null},{"label":"벽의 공구 걸이","pc":356,"end":357,"opt":false,"after":null},{"label":"대여 장부","pc":358,"end":359,"opt":false,"after":null},{"label":"도면 캐비닛","pc":360,"end":362,"opt":false,"after":null}],"uses":[],"all":null,"puz":6,"go":"계속","end":363},{"k":"say","w":null,"x":"톱밥이 그대로 굳었다. 컵 하나에 연필이 꽂혀 있다."},{"k":"ret"},{"k":"say","w":null,"x":"못마다 번호가 적혀 있다. 드라이버 5, 니퍼 8, 인두 1, 줄자 3, 망치 6. 걸려 있는 건 줄자와 망치뿐이다."},{"k":"ret"},{"k":"say","w":null,"x":"카페 식구들이 공구를 빌려 가며 적은 공책. 위에서부터 니퍼, 줄자, 드라이버, 망치, 인두. 줄자와 망치 옆에만 '반납' 도장이 있다."},{"k":"ret"},{"k":"say","w":null,"x":"숫자 세 개짜리 자물쇠. 내 글씨로 된 스티커가 붙어 있다. \"돌아오지 않은 순서대로.\""},{"k":"say","w":null,"x":"번호를 잊을 게 뻔해서 나에게 남긴 말이다. 그때의 나는 지금의 나를 너무 믿었다."},{"k":"ret"},{"k":"say","w":null,"x":"캐비닛이 열렸다. 맨 아래 칸에 누런 봉투가 있었다. 겉에 내 글씨로 '수집가의 저택, 1~7번'."},{"k":"bg","v":"08"},{"k":"item","n":"도면 원본","x":"유진이 3년 전에 그린 장치 도면. 귀퉁이마다 '늦은밤'이라는 서명이 있다."},{"k":"clue","n":"도면 원본"},{"k":"item","n":"검수용 자외선 펜","x":"끝에서 보랏빛이 나오는 펜. 검수할 때 볼 표시를 눈에 안 보이는 잉크로 남기던 시절에 썼다."},{"k":"say","w":null,"x":"3년 전 봄이었다. 최 실장이라는 중개인이 찾아왔다. 새로 여는 방탈출에 쓸 장치 일곱 개. 주제는 '수집가의 저택'. 어디에 여느냐고 물었더니 웃기만 했다. 도면은 꼭 한 장씩 따로 받아 갔다."},{"k":"say","w":null,"x":"값을 많이 쳐 주었다. 카페를 막 접은 때였다. 더 묻지 않았다."},{"k":"say","w":null,"x":"최 실장의 번호로 전화를 걸었다. 없는 번호라는 안내만 나왔다."},{"k":"hub","id":"h371","items":[{"label":"5번 도면","pc":372,"end":373,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":374},{"k":"say","w":null,"x":"톱니 여섯 개가 맞물린 문. 사진 속 덮개와 크기도 모양도 같다. 나사 자리 네 곳까지."},{"k":"ret"},{"k":"say","w":null,"x":"그 방탈출은 문을 연 적이 없다. 검색해도 나오지 않아서 망했나 보다 했다."},{"k":"say","w":null,"x":"망한 게 아니었다. 누군가 진짜 집에 이걸 달았다."},{"k":"say","w":null,"x":"모래시계를 가둔 문은 내가 그린 문이었다."},{"k":"say","w":"늦은밤","x":"찾았어요. 그 문 도면이 저한테 있어요."},{"k":"say","w":"모래시계","x":"진짜요?"},{"k":"say","w":"모래시계","x":"그럼 이거 열 수 있어요?"},{"k":"say","w":"늦은밤","x":"네. 덮개 옆에 뭐라고 적힌 건 없어요?"},{"k":"say","w":"모래시계","x":"쇠로 된 표지판이 있어요. \"큰 톱니를 오른쪽으로 두 바퀴.\""},{"k":"hub","id":"h382","items":[{"label":"큰 톱니에 대해 묻는다","pc":383,"end":384,"opt":false,"after":null},{"label":"작은 톱니에 대해 묻는다","pc":385,"end":386,"opt":false,"after":null},{"label":"5번 도면의 숫자","pc":387,"end":388,"opt":false,"after":null},{"label":"5번 도면의 메모","pc":389,"end":390,"opt":false,"after":null}],"uses":[],"all":null,"puz":7,"go":"계속","end":391},{"k":"say","w":"모래시계","x":"큰 톱니를 직접 돌리려고 했는데 안 움직여요. 손으로는 안 되나 봐요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"덮개 틈으로 네모난 축이 보여요. 아까 떨어진 손잡이 구멍이랑 모양이 같아요!"},{"k":"ret"},{"k":"say","w":null,"x":"큰 톱니 24개. 손잡이를 끼우는 작은 톱니 8개. 두 톱니는 바로 맞물린다."},{"k":"ret"},{"k":"say","w":null,"x":"\"맞물린 톱니는 서로 반대로 돈다. 손잡이는 가볍게, 문은 천천히.\""},{"k":"ret"},{"k":"say","w":"모래시계","x":"하나"},{"k":"say","w":"모래시계","x":"둘"},{"k":"say","w":"모래시계","x":"셋"},{"k":"say","w":"모래시계","x":"큰 게 따라 돌아요. 진짜 천천히"},{"k":"say","w":"모래시계","x":"넷 다섯"},{"k":"say","w":"모래시계","x":"여섯"},{"k":"got","n":"태엽 손잡이"},{"k":"time","v":"토요일 23:50"},{"k":"say","w":null,"x":"밤 열한 시 오십 분. 내가 상상만 하던 문이, 보이지 않는 곳에서 열렸다."},{"k":"say","w":"모래시계","x":"열렸어요"},{"k":"say","w":"모래시계","x":"근데 방금 어디서 찌르르 하는 소리가 났어요. 잠깐 울리다 멈췄어요"},{"k":"say","w":"늦은밤","x":"어디서요?"},{"k":"say","w":"모래시계","x":"모르겠어요. 벽 속에서요"},{"k":"say","w":"모래시계","x":"손잡이는 꽂힌 채로 안 빠져요. 그냥 둘게요"},{"k":"say","w":"모래시계","x":"다음 방은 책이 엄청 많아요. 책장이 벽 끝까지 있어요"},{"k":"say","w":null,"x":"도면을 펼쳐 보았다. 일곱 장 가운데 다섯 장. 이제 두 개 남았다."},{"k":"say","w":"늦은밤","x":"거의 다 왔어요. 남은 도면을 들고 집에 가서 볼게요. 그동안 그 방을 살펴봐 줘요."},{"k":"say","w":"모래시계","x":"네. 조심히 가요 비 오잖아요"},{"k":"say","w":"모래시계","x":"밤님 우산 챙겼어요?"},{"k":"say","w":null,"x":"갇힌 사람이 내 우산을 걱정했다."},{"k":"drop"},{"k":"time","v":"토요일 23:55"},{"k":"say","w":null,"x":"모래시계인 줄 알고 화면을 내렸다. 밤 열한 시 오십오 분."},{"k":"say","w":"시스템","x":"친구가 아닌 길드원의 귓속말입니다."},{"k":"say","w":null,"x":"길드원이라는데 처음 보는 이름이었다."},{"k":"say","w":"납땜왕","x":"늦은밤 님."},{"k":"say","w":"납땜왕","x":"그 사람을 믿지 마세요."},{"k":"chend","lines":["장치를 그린 사람은 나다. 문을 연 사람도 나다.","그런데 나는 그 집이 어디에 있는지, 왜 그런 집을 지었는지, 그 안에 누가 사는지 하나도 모른다.","그리고 누군가, 내가 문을 연 지 오 분 만에 내 이름을 불렀다."]},{"k":"ch","n":5,"title":"길드하우스"},{"k":"bg","v":"05"},{"k":"place","v":"유진의 방"},{"k":"time","v":"일요일 00:05"},{"k":"say","w":null,"x":"집에 오니 자정이 넘었다. 우비에서 물이 떨어졌다. 납땜왕은 그 뒤로 말이 없었다."},{"k":"hub","id":"h424","items":[{"label":"납땜왕의 프로필","pc":425,"end":426,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":427},{"k":"say","w":null,"x":"레벨 58. 소속 길드는 우리 길드다. 2년 가까이 길드 채팅에 한 줄도 쓰지 않았다. 지금은 접속 중."},{"k":"ret"},{"k":"say","w":"늦은밤","x":"누구세요?"},{"k":"say","w":null,"x":"답이 오지 않았다. 대신 모래시계가 왔다."},{"k":"say","w":"모래시계","x":"이 방 책이 천 권은 되는 것 같아요. 창문은 여기도 없어요"},{"k":"say","w":"모래시계","x":"책장 말고는 문이 안 보여요"},{"k":"say","w":"늦은밤","x":"6번 도면은 책장 문이에요. 책 세 권을 순서대로 눌러야 해요. 무슨 책인지는 집주인이 정했고요."},{"k":"say","w":"모래시계","x":"세 권... 찾아볼게요"},{"k":"say","w":"늦은밤","x":"혹시 납땜왕이라는 사람 알아요?"},{"k":"say","w":null,"x":"한참 뒤에 답이 왔다."},{"k":"say","w":"모래시계","x":"왜요?"},{"k":"say","w":"늦은밤","x":"저한테 귓속말을 했어요."},{"k":"say","w":"모래시계","x":"뭐래요"},{"k":"choice","id":"c438","opts":["모래님을 믿지 말래요","별말 안 했어요"],"imp":false,"to":[439,443]},{"k":"say","w":"모래시계","x":"밤님은 어떻게 생각해요?"},{"k":"say","w":"늦은밤","x":"아직은 모래님이 더 가까워요."},{"k":"say","w":"모래시계","x":"고마워요"},{"k":"jmp","to":446},{"k":"say","w":"모래시계","x":"그렇구나"},{"k":"say","w":"모래시계","x":"그 사람 말 너무 듣지 마요"},{"k":"jmp","to":446},{"k":"say","w":null,"x":"모른다고는 하지 않았다. 나는 그걸 그냥 넘겼다."},{"k":"say","w":"시스템","x":"[길드] 서리 님이 접속했습니다."},{"k":"say","w":"서리","x":"귓속말 이제 봤네. 지금 어디냐니, 나 병원이지"},{"k":"say","w":"서리","x":"어머니 간호하느라 낮부터 있었음. 무슨 일 있어?"},{"k":"choice","id":"c450","opts":["모래시계의 집을 왜 물었어요?","납땜왕이 누구예요?"],"imp":false,"to":[451,451]},{"k":"say","w":"늦은밤","x":"모래시계 님 사는 곳은 왜 자꾸 물었어요?"},{"k":"say","w":"서리","x":"아 그거"},{"k":"say","w":"서리","x":"길드 3주년이라 컵 만들었거든. 다들 주소 줬는데 모래시계 님만 안 주잖아"},{"k":"say","w":"서리","x":"토요일 저녁에 배달 오니까 집에 있냐고 물은 거고. 깜짝 선물이라 말을 못 했지"},{"k":"say","w":"서리","x":"설마 나 이상한 사람 됐어?"},{"k":"say","w":"늦은밤","x":"조금요."},{"k":"say","w":"서리","x":"와 상처"},{"k":"say","w":null,"x":"물음표를 지웠다. 한 시간 반 동안 엉뚱한 사람을 미워했다."},{"k":"say","w":"늦은밤","x":"납땜왕은 누구예요?"},{"k":"say","w":"서리","x":"납땜왕? 초창기 멤버. 엄청 시끄럽고 웃긴 사람이었는데 2년 전부터 말이 없어"},{"k":"say","w":"서리","x":"가끔 접속은 해. 인사하면 그냥 나감"},{"k":"say","w":"서리","x":"근데 너 여기 데려온 거 그 사람 때문이야"},{"k":"say","w":"늦은밤","x":"저를요?"},{"k":"say","w":"서리","x":"늦은밤이라는 사람 보이면 꼭 길드에 부르라고 했거든. 그 사람 도면을 진짜 잘 그린다고"},{"k":"say","w":"서리","x":"작년에 너 보고 닉네임이 똑같아서 바로 초대한 거야"},{"k":"say","w":null,"x":"나는 납땜왕을 모른다. 납땜왕은 나를 알았다. 게임 이름이 아니라 도면으로."},{"k":"say","w":"서리","x":"길드하우스 안쪽에 그 사람이 지은 별채가 있어. 안에 있는 상자를 아무도 못 열었어"},{"k":"say","w":"서리","x":"가 보든가. 별채 문은 안 잠겼어"},{"k":"bg","v":"09"},{"k":"place","v":"달무리 온라인, 길드하우스 별채"},{"k":"say","w":null,"x":"길드하우스 뒤뜰, 덩굴에 덮인 별채. 문을 여니 빈방이 줄지어 있었다. 가구는 모두 한쪽에 쌓여 있고 바닥에는 아무 표시도 없다."},{"k":"hub","id":"h472","items":[{"label":"문패","pc":473,"end":474,"opt":false,"after":null},{"label":"가구 더미","pc":475,"end":476,"opt":false,"after":null},{"label":"잠긴 상자","pc":477,"end":478,"opt":false,"after":null},{"label":"벽의 낙서","pc":479,"end":480,"opt":true,"after":null},{"label":"첫째 방 바닥","pc":485,"end":486,"opt":false,"after":"달빛 랜턴"},{"label":"셋째 방 바닥","pc":487,"end":488,"opt":false,"after":"달빛 랜턴"},{"label":"넷째 방 바닥","pc":489,"end":490,"opt":false,"after":"달빛 랜턴"}],"uses":[{"item":"달빛 랜턴","target":"*","pc":481}],"all":491,"puz":8,"go":"계속","end":494},{"k":"say","w":null,"x":"나무판에 불로 지진 글씨. \"납땜왕의 집 / 놀러 오셈\""},{"k":"ret"},{"k":"say","w":null,"x":"멈춘 시계, 커다란 그림, 종, 침대, 어항. 마음대로 옮길 수 있다."},{"k":"ret"},{"k":"say","w":null,"x":"별채 맨 안쪽에 있다. 뚜껑에 별, 파도, 잎이 새겨져 있다. 세 방이 모두 맞아야 열린다."},{"k":"ret"},{"k":"say","w":null,"x":"\"나 말고 딱 한 명은 이 집 알아볼 듯 ㅋㅋ\""},{"k":"ret"},{"k":"bg","v":"10"},{"k":"say","w":null,"x":"푸른 빛이 닿자 바닥에서 글씨가 떠올랐다. 1장에서 얻은 등이 이런 데 쓰일 줄은 몰랐다."},{"k":"got","n":"달빛 랜턴"},{"k":"ret"},{"k":"say","w":null,"x":"별 그림. \"여기는 시간이 멈춘 곳\""},{"k":"ret"},{"k":"say","w":null,"x":"파도 그림. \"여기는 바다가 걸린 곳\""},{"k":"ret"},{"k":"say","w":null,"x":"잎 그림. \"여기는 세 번 우는 곳\""},{"k":"ret"},{"k":"say","w":null,"x":"첫째 방 다음은 좁고 길었다. 그다음이 셋째 방, 그 안쪽이 넷째 방. 넷째 방 벽은 천으로 덮여 있었다."},{"k":"say","w":null,"x":"이 순서를 어디서 들었다. 오늘 밤에, 글로."},{"k":"ret"},{"k":"say","w":null,"x":"상자가 열렸다. 하지만 나는 상자보다 방을 먼저 돌아보았다."},{"k":"say","w":null,"x":"시계 방. 좁은 복도. 그림 방. 종 방. 모래시계가 지나간 방이 차례대로 여기 있었다."},{"k":"item","n":"저택의 배치도","x":"종이 한 장. 여덟 칸이 한 줄로 구불구불 이어지고, 칸 사이마다 문이 하나씩 모두 일곱 개다. 첫 칸에 별, 셋째 칸에 파도, 넷째 칸에 잎. 마지막 칸은 까맣게 칠해져 있다. 어느 쪽이 입구인지는 적혀 있지 않다."},{"k":"item","n":"현관 깔개","x":"\"모양이 맞는 자리에만 놓인다\"는 설명이 붙은 작은 깔개. 한쪽이 둥글게 파여 있다."},{"k":"say","w":"늦은밤","x":"모래님. 게임 안에 그 집이 있어요."},{"k":"say","w":"모래시계","x":"네?"},{"k":"say","w":"늦은밤","x":"납땜왕이 똑같이 지어 놨어요. 방 순서까지. 배치도도 있어요."},{"k":"say","w":"모래시계","x":"..."},{"k":"say","w":"모래시계","x":"그 사람이요? 게임에요?"},{"k":"say","w":"모래시계","x":"집은 언제 지은 거예요?"},{"k":"say","w":"늦은밤","x":"2년 전 가을쯤인 것 같아요."},{"k":"say","w":"모래시계","x":"그랬구나"},{"k":"say","w":"모래시계","x":"거기 있었구나"},{"k":"say","w":null,"x":"무슨 말이냐고 물었지만 모래시계는 책을 찾겠다고만 했다."},{"k":"bg","v":"09"},{"k":"place","v":"달무리 온라인, 길드 게시판"},{"k":"say","w":null,"x":"나가는 길에 길드 게시판을 훑었다. 납땜왕의 옛 글이 몇 개 남아 있었다."},{"k":"hub","id":"h511","items":[{"label":"게시판 글, 2년 전 9월","pc":512,"end":513,"opt":false,"after":null},{"label":"게시판 글, 2년 전 10월","pc":514,"end":515,"opt":false,"after":null},{"label":"게시판 글, 2년 전 10월 말","pc":516,"end":517,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":518},{"k":"say","w":null,"x":"\"일 땜에 산속 왔는데 여기 와이파이 있음 ㅋㅋㅋ 개이득 / 밤에 겜 가능\""},{"k":"ret"},{"k":"say","w":null,"x":"\"도면 보는데 그린 사람 천재인듯;; 볼트 하나까지 다 이유가 있음 나 이런 거 보면 막 떨림\""},{"k":"ret"},{"k":"say","w":null,"x":"\"별채 다 지음!! 놀러 오셈 아무도 못 깰걸 ㅋㅋ\""},{"k":"ret"},{"k":"say","w":null,"x":"\"그 사람을 믿지 마세요.\" 오늘 온 귓속말에는 마침표가 찍혀 있었다."},{"k":"say","w":null,"x":"오래 쉬면 사람도 말투도 바뀌는 걸까. 그 생각을 하는데 물방울 소리가 났다."},{"k":"say","w":null,"x":"별채에 손님이 들면 주인에게 알림이 가는 모양이었다."},{"k":"say","w":"납땜왕","x":"별채를 보셨군요."},{"k":"say","w":"납땜왕","x":"이야기를 좀 하시지요."},{"k":"chend","lines":["누군가 내가 그린 집을 게임 속에 다시 지었다. 내가 알아보기를 바라면서.","그는 도면의 볼트 하나를 보고 떨린다고 썼다. 내가 평생 들은 칭찬 중에 가장 좋은 말이었다.","그 말을 2년이나 늦게 읽었다."]},{"k":"ch","n":6,"title":"답장"},{"k":"bg","v":"05"},{"k":"place","v":"유진의 방"},{"k":"time","v":"일요일 00:35"},{"k":"say","w":null,"x":"밤 열두 시 삼십오 분. 납땜왕의 답은 띄엄띄엄 왔다. 한 줄이 오고, 몇 분을 쉬고, 다시 한 줄이 왔다."},{"k":"say","w":"늦은밤","x":"믿지 말라는 게 모래시계 님 얘기예요? 그 집에 갇혀 있는데요."},{"k":"say","w":"납땜왕","x":"나는 그 집의 장치를 단 시공 기사입니다."},{"k":"say","w":"납땜왕","x":"모래시계라는 사람은 모르는 사람입니다."},{"k":"say","w":"납땜왕","x":"그 사람은 갇힌 게 아닙니다. 도둑처럼 들어왔습니다."},{"k":"say","w":"늦은밤","x":"그걸 어떻게 아세요?"},{"k":"say","w":"납땜왕","x":"문이 열리면 신호가 옵니다."},{"k":"say","w":"납땜왕","x":"더는 문을 열어 주지 마십시오. 설계하신 분이 도둑을 도운 꼴이 됩니다."},{"k":"choice","id":"c536","opts":["제가 설계한 걸 어떻게 아세요?","당신이 가둔 거 아니에요?"],"imp":false,"to":[537,539]},{"k":"say","w":"납땜왕","x":"도면에 서명이 있었습니다. 늦은밤."},{"k":"jmp","to":541},{"k":"say","w":"납땜왕","x":"가둔 사람이라면 문을 열지 말라고 하지 않고, 열 수 없게 해 두었겠지요."},{"k":"jmp","to":541},{"k":"say","w":null,"x":"말이 되었다. 그래서 더 불편했다. 세 가지 말 가운데 하나라도 거짓이면 나머지도 다시 봐야 한다."},{"k":"hub","id":"h542","items":[{"label":"길드 게시판 2쪽, 2년 전 8월","pc":543,"end":544,"opt":false,"after":null},{"label":"게시판 1쪽, 2년 전 10월","pc":545,"end":546,"opt":false,"after":null},{"label":"벨 신호","pc":547,"end":548,"opt":false,"after":null}],"uses":[],"all":null,"puz":9,"go":"계속","end":549},{"k":"say","w":null,"x":"\"동생한테 겜 가르치는 중 / 서하 얘가 맨날 약속에 늦어서 캐릭터 이름 모래시계로 하라고 함 ㅋㅋ 아직 안 만들었음\""},{"k":"ret"},{"k":"say","w":null,"x":"\"도면 보는데 그린 사람 천재인듯;;\" 이 계정의 주인은 정말 도면을 보며 일했다."},{"k":"ret"},{"k":"say","w":null,"x":"5번 문을 연 게 열한 시 오십 분, 첫 귓속말이 오 분 뒤. 신호가 온다는 말은 앞뒤가 맞는다."},{"k":"ret"},{"k":"say","w":"늦은밤","x":"모래시계라는 이름, 당신이 지어 줬잖아요. 동생이라면서요."},{"k":"say","w":"시스템","x":"납땜왕 님이 입력 중입니다."},{"k":"say","w":"시스템","x":"납땜왕 님이 입력을 멈췄습니다."},{"k":"say","w":null,"x":"1분이 지났다. 2분이 지났다. 답은 오지 않았다."},{"k":"say","w":null,"x":"납땜왕을 쓰는 사람은 납땜왕의 동생을 몰랐다. 마침표를 찍는 사람과 'ㅋㅋ'를 치던 사람은 다른 사람이다."},{"k":"say","w":null,"x":"그리고 모래시계의 이름은 서하였다. 납땜왕을 아느냐고 물었을 때 서하는 모른다고 하지 않았다."},{"k":"say","w":null,"x":"거짓말쟁이가 한 말이라고 전부 거짓은 아니다. \"갇힌 게 아닙니다.\" 그 말이 목에 걸렸다."},{"k":"say","w":null,"x":"옛 메일을 뒤졌다. 최 실장이 보낸 주문서가 남아 있었다."},{"k":"hub","id":"h557","items":[{"label":"주문서","pc":558,"end":559,"opt":false,"after":null},{"label":"도면 원본의 번호","pc":560,"end":561,"opt":false,"after":null},{"label":"저택의 배치도","pc":562,"end":563,"opt":false,"after":null},{"label":"날씨 앱","pc":568,"end":569,"opt":false,"after":null},{"label":"[대화 기록]의 빗소리","pc":570,"end":571,"opt":false,"after":null}],"uses":[{"item":"현관 깔개","target":"저택의 배치도","pc":564}],"all":null,"puz":10,"go":"계속","end":572},{"k":"say","w":null,"x":"\"장치 일곱 개. 번호는 귀하가 붙일 것. 수집품을 보러 가는 길이라는 설정이니, 입구에서 안쪽으로 갈수록 한 단계씩 어렵게.\""},{"k":"ret"},{"k":"say","w":null,"x":"1번 숫자 자물쇠, 2번 계기판, 3번 눌리는 액자, 4번 종, 5번 톱니, 6번 책장, 7번 못 박힌 문."},{"k":"ret"},{"k":"say","w":null,"x":"여덟 칸이 한 줄. 양쪽 끝 칸은 별 칸과 까만 칸이다. 입구는 둘 중 하나다."},{"k":"ret"},{"k":"say","w":null,"x":"까만 칸에는 맞지 않는다. 별 칸 가장자리의 둥근 턱에 깔개가 달칵 맞물린다. 바깥으로 난 문 앞이다."},{"k":"got","n":"현관 깔개"},{"k":"say","w":null,"x":"별 칸은 시계 방이다. 신발장과 우산꽂이와 장화가 있던 방."},{"k":"ret"},{"k":"say","w":null,"x":"전국에 비. 산간은 밤새 강한 비가 이어지고, 그친 곳은 없다."},{"k":"ret"},{"k":"say","w":null,"x":"첫 방에서는 \"엄청 크게\", 복도에서는 \"좀 작아졌어요\", 응접실에서는 \"귀를 기울여야\", 종 방에서는 \"아무 소리도 안 나요\"."},{"k":"ret"},{"k":"say","w":null,"x":"1, 2, 3, 4, 5."},{"k":"say","w":null,"x":"갇힌 사람이 집을 빠져나온다면 큰 번호에서 작은 번호로 가야 한다. 서하는 거꾸로 갔다."},{"k":"say","w":null,"x":"신발장이 있는 창고 같은 건 없었다. 거기가 현관이었다. 비는 그친 적이 없다. 서하가 비에서 멀어지고 있었을 뿐이다."},{"k":"say","w":null,"x":"내가 열어 준 문은 전부 안쪽으로 들어가는 문이었다."},{"k":"say","w":"늦은밤","x":"서하 씨."},{"k":"say","w":null,"x":"일부러 그렇게 불렀다. 물방울 소리도 없이 한참이 지났다."},{"k":"say","w":"모래시계","x":"어떻게 알았어요"},{"k":"say","w":"늦은밤","x":"납땜왕이 옛날에 쓴 글에 있었어요."},{"k":"say","w":"늦은밤","x":"처음 방, 현관이었죠."},{"k":"say","w":"모래시계","x":"..."},{"k":"say","w":"모래시계","x":"네"},{"k":"say","w":"늦은밤","x":"휴대폰도 빼앗긴 게 아니고요."},{"k":"if","c":"photo","to":586},{"k":"say","w":"늦은밤","x":"사진 위에 통신사 이름이 있었어요. 배터리도. 집에만 있는 낡은 태블릿에는 안 뜨는 거죠."},{"k":"if","c":"!photo","to":588},{"k":"say","w":null,"x":"사진을 다시 열었다. 맨 위에 통신사 이름과 안테나 표시가 있었다. 낡은 태블릿이 아니라 전화기 화면이었다."},{"k":"say","w":"모래시계","x":"제 휴대폰이에요"},{"k":"say","w":"모래시계","x":"미안해요"},{"k":"choice","id":"c590","opts":["왜 저였어요?","전부 거짓말이었어요?"],"imp":false,"to":[591,593]},{"k":"say","w":"모래시계","x":"밤님이 이 문을 그린 사람이라서요"},{"k":"jmp","to":596},{"k":"say","w":"모래시계","x":"갇혔다는 거요. 그거랑, 그거 때문에 한 말들요"},{"k":"say","w":"모래시계","x":"무서운 건 진짜였어요. 지금도요"},{"k":"jmp","to":596},{"k":"say","w":"모래시계","x":"말할게요. 다"},{"k":"say","w":"모래시계","x":"납땜왕은 우리 오빠예요. 이경수"},{"k":"say","w":"모래시계","x":"2년 전에 산속 집에 장치 다는 일을 하러 갔다가 안 돌아왔어요"},{"k":"say","w":"모래시계","x":"경찰은 스스로 떠난 거래요. 문자가 오거든요. 두 달에 한 번쯤. \"잘 지낸다. 찾지 마라.\""},{"k":"say","w":"모래시계","x":"오빠는 마침표 안 찍어요. 평생 한 번도"},{"k":"say","w":null,"x":"마침표. 나는 납땜왕의 귓속말을 다시 올려다보았다."},{"k":"say","w":"모래시계","x":"그래서 오빠 번호를 안 끊었어요. 요금 제가 내요. 끊으면 그 문자도 끝날 것 같아서"},{"k":"say","w":"모래시계","x":"석 달 전에 오빠 이삿짐을 맡긴 데서 수첩이 나왔어요. 거기 이 집 주소가 있었어요"},{"k":"say","w":"모래시계","x":"경찰에 가져갔는데 집주인이 전화로 그런 사람 모른다고 했대요. 그걸로 끝이었어요"},{"k":"say","w":"시스템","x":"모래시계 님이 사진을 보냈습니다."},{"k":"photo","v":"11"},{"k":"item","n":"경수의 수첩","x":"기름때 묻은 작은 수첩. 여러 장을 찍어 보냈다."},{"k":"hub","id":"h608","items":[{"label":"수첩, 첫 장","pc":609,"end":610,"opt":false,"after":null},{"label":"수첩, 가운데","pc":611,"end":612,"opt":false,"after":null},{"label":"수첩, 도면 이야기","pc":613,"end":614,"opt":false,"after":null},{"label":"수첩, 마지막 장","pc":615,"end":616,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":617},{"k":"say","w":null,"x":"\"차문석 댁 / 강원도 산길 끝 집 / 열쇠는 우편함 밑 / 1~5번은 주인이 값 정함 6번만 나보고 하라 함\" 아래에 자세한 주소가 있다."},{"k":"ret"},{"k":"say","w":null,"x":"\"6번은 가짜의 경매 번호 비싼 것부터 ㅋㅋ 주인은 농담인 줄 앎\""},{"k":"ret"},{"k":"say","w":null,"x":"\"도면 서명 늦은밤 / 겜에도 있는 이름임 같은 사람이면 대박\""},{"k":"ret"},{"k":"say","w":null,"x":"\"11/9 7번 점검 / 늦은밤한테 직접 물어보기\" 그 뒤는 모두 빈 종이다."},{"k":"ret"},{"k":"say","w":"모래시계","x":"오빠가 밤님한테 물어보겠다고 쓴 날 사라졌어요"},{"k":"say","w":"모래시계","x":"7번 도면에도 밤님 서명이 있다고 했거든요. 전에 통화할 때"},{"k":"say","w":"모래시계","x":"그래서 밤님도 한패인 줄 알았어요. 석 달 동안 그걸 알아보려고 옆에 있었어요"},{"k":"say","w":null,"x":"모닥불 앞에서 문은 직접 다 그렸느냐고 묻던 말. 모든 문에 그런 장치를 두느냐고 묻던 말."},{"k":"say","w":null,"x":"좋은 규칙이네요. 그 말은 무슨 마음으로 했을까."},{"k":"say","w":"늦은밤","x":"저는 그런 연락을 받은 적이 없어요."},{"k":"say","w":"모래시계","x":"모르겠어요"},{"k":"say","w":"모래시계","x":"믿고 싶어요. 근데 믿고 싶은 거랑 믿는 건 다르잖아요"},{"k":"say","w":"모래시계","x":"오늘 말고는 방법이 없었어요. 집주인이 토요일마다 집에 있는데, 오늘은 서울 경매에 나온다고 안내문에 이름이 있었어요. 늦게 끝나니까 자고 올 거라고 생각했고요"},{"k":"say","w":"모래시계","x":"갇혔다고 하면 밤님이 열어 줄 것 같았어요"},{"k":"say","w":"모래시계","x":"진짜로 열어 줬고요"},{"k":"say","w":null,"x":"화가 났다. 그런데 화난 사람이 할 말을 고르는 동안, 손은 이미 수첩의 주소를 옮겨 적고 있었다."},{"k":"say","w":"늦은밤","x":"그 집에서 신호가 갔어요. 5번 문을 연 순간에. 집주인이 알아요. 납땜왕 계정을 쓰는 사람이 집주인일 거예요."},{"k":"say","w":"모래시계","x":"오빠 휴대폰을 갖고 있는 거네요"},{"k":"say","w":"모래시계","x":"잠금도 안 걸어 뒀을 거예요. 장갑 끼고 일해서 귀찮다고 늘 풀어 놨거든요"},{"k":"say","w":"모래시계","x":"역시 그 사람이네요"},{"k":"say","w":"늦은밤","x":"지금 당장 거기서 나와요."},{"k":"say","w":"모래시계","x":"못 나가요"},{"k":"say","w":"모래시계","x":"문이 두 개 남았어요. 오빠는 7번을 점검하러 간 날 사라졌고요"},{"k":"say","w":"모래시계","x":"전화는 걸어 봤는데 벽이 두꺼운지 자꾸 끊겨요. 문자도 안 가고요. 이 게임 글자만 겨우 가요"},{"k":"bg","v":"12"},{"k":"time","v":"일요일 00:55"},{"k":"say","w":null,"x":"밤 열두 시 오십오 분. 서울에서 그 집까지는 한 시간 반이 넘게 걸린다. 신호가 간 지 한 시간이 지났다."},{"k":"say","w":null,"x":"주소가 있다. 이름도 있다. 이번에는 경찰이 움직일 것이다."},{"k":"say","w":"모래시계","x":"신고하면 저는 도둑이고 그 사람은 또 모른다고 할 거예요"},{"k":"say","w":"모래시계","x":"저번처럼요. 그럼 저 문은 영영 못 열어요"},{"k":"say","w":"모래시계","x":"밤님이 정해요. 거짓말한 건 저니까"},{"k":"choice","id":"c644","opts":["지금 신고한다","서하가 끝까지 찾게 둔다"],"imp":true,"to":[645,653]},{"k":"say","w":"유진","x":"아까 신고한 사람이에요. 주소를 알아냈어요. 안에 이서하라는 사람이 있고, 2년 전에 이경수라는 사람이 거기서 사라졌어요."},{"k":"say","w":"112","x":"지금 그쪽 산길이 물에 잠겨서 돌아가야 합니다. 순찰차가 한 시간 가까이 걸릴 수 있어요. 도착하면 이 번호로 전화하겠습니다."},{"k":"say","w":"늦은밤","x":"신고했어요. 한 시간쯤 걸린대요."},{"k":"say","w":"모래시계","x":"네"},{"k":"say","w":"모래시계","x":"그럼 저한텐 한 시간 있는 거네요"},{"k":"say","w":"늦은밤","x":"서하 씨."},{"k":"say","w":"모래시계","x":"경찰 오면 문 열어 줄게요. 그때까지만 찾을게요"},{"k":"jmp","to":659},{"k":"say","w":"늦은밤","x":"한 시 반까지요. 한 시 반이 되면 무조건 신고할 거예요."},{"k":"say","w":"모래시계","x":"고마워요"},{"k":"say","w":"모래시계","x":"화내도 돼요. 나중에 다 들을게요"},{"k":"say","w":"늦은밤","x":"나중에 꼭 들어요."},{"k":"say","w":null,"x":"휴대폰 옆에 주소를 적은 종이를 놓았다. 숫자 세 개만 누르면 되는 거리였다."},{"k":"jmp","to":659},{"k":"chend","lines":["석 달 동안 나는 친구를 사귀었고, 서하는 용의자를 지켜보았다.","같은 모닥불 앞에서 우리는 서로 다른 것을 보고 있었다. 달의 제단처럼. 한 사람은 순서만, 한 사람은 이름만 쥐고서.","그래도 그 던전은 둘이 있어야 깰 수 있다."]},{"k":"ch","n":7,"title":"일곱 번째 장치"},{"k":"bg","v":"12"},{"k":"place","v":"유진의 방"},{"k":"time","v":"일요일 01:00"},{"k":"say","w":"모래시계","x":"책장 살펴볼게요. 이제는 뭘 찾는지 말해도 되니까 편하네요"},{"k":"say","w":"늦은밤","x":"6번은 오빠가 정한 번호죠. 가짜의 경매 번호, 비싼 것부터."},{"k":"say","w":"모래시계","x":"네. 도록은 응접실에서 가져왔어요"},{"k":"hub","id":"h667","items":[{"label":"책장","pc":668,"end":669,"opt":false,"after":null},{"label":"책등의 표시","pc":670,"end":671,"opt":false,"after":null},{"label":"책장 옆 쪽지","pc":672,"end":673,"opt":false,"after":null},{"label":"도록의 낙찰가","pc":674,"end":675,"opt":false,"after":null},{"label":"읽는 책상","pc":676,"end":677,"opt":true,"after":null}],"uses":[],"all":null,"puz":11,"go":"계속","end":678},{"k":"say","w":"모래시계","x":"책이 꽉 찼어요. 가운데 칸 책들만 책등에 번호랑 그림 이름이 있어요. 경매에 나온 물건 하나에 책 한 권씩인가 봐요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"빨간 점이 찍힌 책이 딱 세 권 있어요. 08 말, 27 등대, 33 항아리"},{"k":"ret"},{"k":"say","w":"모래시계","x":"또 그 글씨예요. \"붉은 점은 진짜가 아닌 것.\" 이 사람은 온 집에 쪽지를 붙여 놨네요. 자기 기억을 못 믿나 봐요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"말 1억 2천, 새 2억, 등대 4억, 배 6억, 항아리 9억, 나무 3억"},{"k":"ret"},{"k":"say","w":"모래시계","x":"돋보기랑 붓이 있어요. 물감 냄새가 나요. 책 읽는 데서 왜요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"움직인다"},{"k":"say","w":"모래시계","x":"책장이 통째로 돌아가요"},{"k":"say","w":"모래시계","x":"응접실 등대도 가짜였죠. 그것도 27번. 집에 가짜를 걸어 두고 도록엔 진짜처럼 실었어요"},{"k":"say","w":"모래시계","x":"이 사람 가짜를 파는 사람이에요"},{"k":"hub","id":"h682","items":[{"label":"책장 안쪽","pc":683,"end":686,"opt":true,"after":null}],"uses":[],"all":null,"puz":null,"go":"책장 너머로 간다","end":687},{"k":"say","w":"모래시계","x":"책장 뒤에 얇은 장부가 끼워져 있어요. 그림 이름, 진품이 어디서 없어졌는지, 가짜를 누구한테 팔았는지 다 적혀 있어요. 찍어서 보낼게요"},{"k":"say","w":"모래시계","x":"등대 옆에 미술관 이름이 있어요. 저 이거 뉴스에서 봤어요. 도둑맞은 그림"},{"k":"clue","n":"위작 장부"},{"k":"ret"},{"k":"say","w":"모래시계","x":"책장 뒤는 좁은 방이에요. 작업대가 하나 있고 그 옆에 쇠못 박힌 문이 있어요"},{"k":"say","w":"모래시계","x":"바닥에 제 발자국이 그대로 찍혀요. 여긴 진짜 아무도 안 왔나 봐요"},{"k":"hub","id":"h689","items":[{"label":"쇠못 박힌 문","pc":690,"end":691,"opt":false,"after":null},{"label":"공구 상자","pc":692,"end":693,"opt":false,"after":null},{"label":"작업대","pc":694,"end":699,"opt":true,"after":null}],"uses":[],"all":null,"puz":null,"go":"문을 열게 한다","end":700},{"k":"say","w":"모래시계","x":"바깥에 큰 손잡이가 있어요. 못이 줄 맞춰서 잔뜩 박혀 있고요. 7번이죠"},{"k":"ret"},{"k":"say","w":"모래시계","x":"오빠 거예요. 뚜껑에 납땜왕이라고 써 놨어요. 스티커까지 붙여서"},{"k":"ret"},{"k":"say","w":"모래시계","x":"도면이 한 장 있어요. 7번. 밤님 서명 있어요"},{"k":"say","w":"모래시계","x":"찍어서 보낼게요. 여기선 사진이 잘 안 올라가요"},{"k":"say","w":null,"x":"동그라미가 3분을 돌았다. 흐릿한 사진 한 장이 떴다. 정말로 내 서명이었다."},{"k":"photo","v":"13"},{"k":"clue","n":"바뀐 도면"},{"k":"ret"},{"k":"say","w":"모래시계","x":"문 열게요"},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"저 지금 손 떨려서 오타 나요"},{"k":"say","w":null,"x":"세 시간 반 전에도 같은 말을 들었다. 그때도 진짜였다는 걸 이제 안다."},{"k":"say","w":"늦은밤","x":"여기 있어요."},{"k":"say","w":"늦은밤","x":"문이 닫히지 않게 공구 상자를 받쳐요."},{"k":"say","w":"모래시계","x":"네"},{"k":"say","w":null,"x":"채팅이 멈췄다."},{"k":"say","w":null,"x":"1분. 2분. 4분."},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"오빠 여기 있어요"},{"k":"say","w":"모래시계","x":"문 바로 옆에 앉아 있어요"},{"k":"say","w":"모래시계","x":"작업복 그대로예요. 명찰도요. 얼굴은 없는데 오빠예요"},{"k":"say","w":"모래시계","x":"뼈만 남았는데 앉아 있어요. 문틀에 기대서"},{"k":"say","w":"모래시계","x":"손이 문 쪽으로 뻗어 있어요"},{"k":"say","w":null,"x":"나는 자판에 손을 올린 채로 아무것도 치지 못했다."},{"k":"hub","id":"h716","items":[{"label":"방 안에 대해 묻는다","pc":717,"end":718,"opt":false,"after":null},{"label":"문 안쪽에 대해 묻는다","pc":719,"end":720,"opt":false,"after":null}],"uses":[],"all":null,"puz":null,"go":"계속","end":721},{"k":"say","w":"모래시계","x":"작은 방이에요. 빈 액자랑 포장한 그림이 벽에 세워져 있어요. 물통이 하나 있는데 비었어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"긁힌 자국이 있어요. 엄청 많아요. 손톱으로 한 것 같아요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"여기 안쪽에 손잡이가 없어요"},{"k":"say","w":"모래시계","x":"모든 문에 있다면서요"},{"k":"choice","id":"c724","opts":["있어야 해요","..."],"imp":false,"to":[725,727]},{"k":"say","w":"모래시계","x":"없어요. 구멍도 없어요. 그냥 쇠예요"},{"k":"jmp","to":729},{"k":"say","w":"모래시계","x":"하나도 빠짐없이라고 했잖아요"},{"k":"jmp","to":729},{"k":"say","w":null,"x":"7번은 마지막 도면이었다. 재촉을 받아 사흘 만에 그렸다. 급했다. 뭔가 빠뜨렸을 수도 있었다."},{"k":"say","w":null,"x":"봉투가 책상 위에 있었다. 7번 도면을 꺼내 보면 알 수 있다. 꺼낼 수가 없었다."},{"k":"say","w":null,"x":"내가 손잡이를 잊었다면, 저 방에서 사람을 죽인 건 나다."},{"k":"if","c":"!report","to":737},{"k":"say","w":"늦은밤","x":"신고할게요. 지금."},{"k":"say","w":"모래시계","x":"십 분만요"},{"k":"say","w":"모래시계","x":"오빠랑 십 분만 있을게요. 도망 안 가요"},{"k":"say","w":null,"x":"안 된다고 해야 했다. 나는 십 분을 주었다."},{"k":"say","w":"모래시계","x":"오빠가 물어본다고 했잖아요"},{"k":"say","w":"모래시계","x":"밤님은 못 받았다고 했고"},{"k":"say","w":"모래시계","x":"그럼 오빠는 안 물어본 거예요?"},{"k":"say","w":null,"x":"그 말에 손이 움직였다. 2년 전이면 나는 길드도 친구도 없었다. 모르는 사람의 귓속말은 전부 걸러 두고 살았다. 거른 말이 어디로 가는지 생각해 본 적도 없었다."},{"k":"hub","id":"h741","items":[{"label":"우편함 설정","pc":742,"end":743,"opt":false,"after":null},{"label":"찾기","pc":744,"end":745,"opt":false,"after":null},{"label":"보낸 사람 목록","pc":746,"end":747,"opt":false,"after":null},{"label":"별채 문패를 떠올린다","pc":748,"end":749,"opt":false,"after":null},{"label":"경수의 수첩을 다시 본다","pc":750,"end":751,"opt":false,"after":null}],"uses":[],"all":null,"puz":12,"go":"계속","end":752},{"k":"say","w":null,"x":"\"친구나 길드원이 아닌 사람의 귓속말은 따로 보관합니다.\" 보관된 귓속말 1,204통."},{"k":"ret"},{"k":"say","w":null,"x":"보낸 사람의 정확한 이름과 날짜를 모두 넣어야 찾아 준다."},{"k":"ret"},{"k":"say","w":null,"x":"납땜왕, 납땜대왕, 땜장이, 은빛납땜, 납땜왕2. 비슷한 이름이 끝도 없다."},{"k":"ret"},{"k":"say","w":null,"x":"\"납땜왕의 집 / 놀러 오셈\""},{"k":"ret"},{"k":"say","w":null,"x":"\"11/9 7번 점검 / 늦은밤한테 직접 물어보기\""},{"k":"ret"},{"k":"got","n":"경수의 수첩"},{"k":"say","w":null,"x":"한 통이 있었다. 읽지 않음."},{"k":"say","w":"납땜왕","x":"안녕하세요 갑자기 죄송해요ㅋㅋ"},{"k":"say","w":"납땜왕","x":"저 님 도면 보고 장치 다는 기사예요 서명이랑 이름이 똑같아서 혹시나 하고요"},{"k":"say","w":"납땜왕","x":"7번 문이요 처음 본 도면엔 안쪽에 손잡이가 있었는데 새로 받은 도면엔 없어요"},{"k":"say","w":"납땜왕","x":"서명은 똑같이 늦은밤인데 님이 빼신 거 맞아요?"},{"k":"say","w":"납땜왕","x":"님 도면 보면 그럴 사람 아닌 것 같아서ㅋㅋ"},{"k":"say","w":"납땜왕","x":"사람 들어가는 방이라 좀 걱정돼서요 오늘 점검하러 가요"},{"k":"say","w":"납땜왕","x":"답 주시면 제가 다시 달아 놓을게요"},{"k":"clue","n":"읽지 않은 귓속말"},{"k":"say","w":null,"x":"마침표가 하나도 없었다."},{"k":"bg","v":"08"},{"k":"say","w":null,"x":"봉투에서 7번 도면을 꺼냈다. 문 안쪽, 허리 높이. 내 손으로 그린 손잡이가 거기 있었다. 옆에는 작게 적혀 있었다. '반드시.'"},{"k":"if","c":"clue:바뀐 도면","to":767},{"k":"say","w":null,"x":"서하가 보낸 사진과 나란히 놓았다. 같은 종이, 같은 서명, 같은 못. 손잡이만 없다. 서명 끝의 획이 떨려 있었다. 천천히 베껴 쓴 글씨였다."},{"k":"if","c":"!clue:바뀐 도면","to":769},{"k":"say","w":null,"x":"내 도면에는 손잡이가 있다. 경수가 새로 받은 도면에는 없었다. 누군가 내 이름을 베껴 새 도면을 만든 것이다."},{"k":"say","w":null,"x":"도면이 바뀌어 있었다. 사고가 아니었다. 누군가 나올 수 없는 방을 만들어 놓고, 사람을 들여보냈다."},{"k":"say","w":"늦은밤","x":"서하 씨. 오빠가 물어봤어요."},{"k":"say","w":"늦은밤","x":"제가 안 읽었어요. 2년 동안."},{"k":"say","w":null,"x":"귓속말을 한 줄씩 옮겨 적었다. 서하는 끝까지 기다렸다가 답했다."},{"k":"say","w":"모래시계","x":"오빠 말투다"},{"k":"say","w":"모래시계","x":"ㅋㅋ 쓴 거 봐. 죽기 전까지"},{"k":"say","w":"모래시계","x":"그럼 손잡이 뺀 거, 밤님 아니에요?"},{"k":"say","w":"늦은밤","x":"아니에요. 제 도면에는 있어요."},{"k":"say","w":"모래시계","x":"저는 그 도면을 못 보잖아요"},{"k":"say","w":"모래시계","x":"...그래도 지금은 그 말 믿을래요"},{"k":"say","w":"늦은밤","x":"제가 읽었으면 살았을지도 몰라요."},{"k":"say","w":"모래시계","x":"문을 닫은 사람이 안 닫았으면요"},{"k":"time","v":"일요일 01:24"},{"k":"say","w":null,"x":"새벽 한 시 이십사 분. 납땜왕의 이름 옆에 초록 불이 들어와 있었다. 접속 중."},{"k":"say","w":null,"x":"생각하기 전에 손이 먼저 쳤다."},{"k":"say","w":"늦은밤","x":"차문석 씨."},{"k":"say","w":"늦은밤","x":"이경수 씨를 왜 가뒀습니까."},{"k":"say","w":null,"x":"보내고 삼 초쯤 지났을 때였다."},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"방금 귓속말 보냈어요?"},{"k":"say","w":"늦은밤","x":"네. 납땜왕한테요. 왜요?"},{"k":"say","w":"모래시계","x":"저 소리 꺼 놨거든요"},{"k":"say","w":"모래시계","x":"근데 방금 물방울 소리 났어요"},{"k":"say","w":"모래시계","x":"책장 쪽에서"},{"k":"say","w":"늦은밤","x":"나와요. 지금 당장."},{"k":"say","w":"늦은밤","x":"서하 씨."},{"k":"bg","v":"14"},{"k":"say","w":"모래시계","x":"공구 상자"},{"k":"say","w":"모래시계","x":"누가 공구 상자를 치웠"},{"k":"say","w":null,"x":"글자가 거기서 끊겼다."},{"k":"say","w":"납땜왕","x":"7번 문은 안에서 열리지 않습니다."},{"k":"say","w":"납땜왕","x":"설계하신 분이니 잘 아시겠지요."},{"k":"chend","lines":["서하는 갇혔다고 거짓말을 했다. 밤 아홉 시 사십 분에는 거짓말이었다.","새벽 한 시 이십오 분, 그 말이 사실이 되었다."]},{"k":"ch","n":8,"title":"귓속말"},{"k":"bg","v":"14"},{"k":"place","v":"유진의 방"},{"k":"time","v":"일요일 01:25"},{"k":"say","w":null,"x":"모래시계의 이름 옆 불은 초록이었다가 회색이었다가 했다. 나는 그 불만 보았다."},{"k":"if","c":"report","to":811},{"k":"say","w":null,"x":"전화를 걸었다. 산길이 잠겨 돌아가는 중이고, 이제 삼십 분쯤 남았다고 했다."},{"k":"say","w":"유진","x":"집주인이 돌아왔어요. 그 사람이 사람을 가뒀어요."},{"k":"say","w":"112","x":"순찰차에 전하겠습니다. 도착하면 바로 전화드릴게요."},{"k":"if","c":"!report","to":816},{"k":"say","w":null,"x":"한 시 반까지 기다릴 이유가 사라졌다. 종이에 적어 둔 주소를 112에 읽었다."},{"k":"say","w":"유진","x":"사람이 갇혔어요. 이서하요. 2년 전에 거기서 죽은 사람도 있어요. 이경수."},{"k":"say","w":"112","x":"바로 보내겠습니다. 그런데 산길이 잠겨서 돌아가야 해요. 한 시간은 걸립니다."},{"k":"say","w":null,"x":"아까 걸었으면 지금쯤 절반은 왔을 것이다."},{"k":"say","w":"납땜왕","x":"이제 그만하시지요. 그 방에서는 연락이 안 됩니다."},{"k":"say","w":"납땜왕","x":"경찰을 부르셔도 늦습니다. 아랫길은 물에 잠겼고, 제가 넘어온 윗길은 아는 사람이 드뭅니다."},{"k":"say","w":"납땜왕","x":"그 사람은 여기 온 적이 없는 겁니다. 책장만 닫으면 아무도 못 찾습니다."},{"k":"say","w":null,"x":"그는 서하의 휴대폰이 그 방에서 되지 않는다고 믿고 있었다. 경수는 휴대폰을 작업대에 두고 들어갔으니, 시험해 본 적이 없었을 것이다."},{"k":"drop"},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"천장에 환기구가 있어요. 그 밑에 서면 글자는 가요. 사진은 안 돼요"},{"k":"say","w":"모래시계","x":"배터리 23퍼"},{"k":"say","w":"늦은밤","x":"다쳤어요?"},{"k":"say","w":"모래시계","x":"넘어진 것뿐이에요. 문은 안 움직여요"},{"k":"say","w":"모래시계","x":"그 사람이 문 닫으면서 그랬어요. 늦은밤 님이 알려 줘서 잘 왔다고"},{"k":"say","w":"늦은밤","x":"아니에요. 경보가 울려서 온 거예요."},{"k":"say","w":"모래시계","x":"네"},{"k":"say","w":"모래시계","x":"지금은 그거 생각 안 할래요. 생각하면 못 버틸 것 같아서"},{"k":"say","w":"모래시계","x":"진짜로 갇히니까 거짓말할 때랑 똑같은 말이 나오네요"},{"k":"say","w":"모래시계","x":"도와주세요"},{"k":"say","w":null,"x":"이번에는 의자를 당겨 앉을 필요도 없었다. 나는 이미 서 있었다."},{"k":"say","w":"늦은밤","x":"열 수 있어요."},{"k":"say","w":"늦은밤","x":"그 문은 제가 그렸어요."},{"k":"say","w":null,"x":"손잡이는 사라졌다. 하지만 나는 손잡이 하나만 믿는 사람이 아니었다. 고장을 대비해 자물쇠 속에 해제핀을 따로 넣어 두었다. 검수하는 사람만 보도록, 눈에 안 보이는 잉크로 표시해서."},{"k":"say","w":null,"x":"핀이 있다는 건 기억났다. 어느 못 뒤인지는 기억나지 않았다. 문마다 자리를 다르게 했으니까."},{"k":"hub","id":"h837","items":[{"label":"7번 도면 원본","pc":838,"end":839,"opt":false,"after":null},{"label":"서하에게 가진 것을 묻는다","pc":843,"end":844,"opt":false,"after":null},{"label":"서하에게 문 안쪽을 묻는다","pc":845,"end":846,"opt":false,"after":null},{"label":"서하에게 긁힌 자국을 묻는다","pc":847,"end":848,"opt":false,"after":null}],"uses":[{"item":"검수용 자외선 펜","target":"7번 도면 원본","pc":840}],"all":null,"puz":null,"go":"계속","end":849},{"k":"say","w":null,"x":"문을 정면에서 그린 그림. 못이 가로로 여섯 개, 세로로 다섯 개. 아래에 \"바깥에서 본 모습\"이라고 적혀 있다. 핀 표시는 보이지 않는다."},{"k":"ret"},{"k":"say","w":null,"x":"보랏빛 아래에서 점 하나가 떠올랐다. 왼쪽에서 두 번째, 아래에서 네 번째 못. 옆에 내 글씨가 있다. \"해제핀. 쇠못 뒤. 센 자석으로 천천히 끌어낼 것.\""},{"k":"got","n":"검수용 자외선 펜"},{"k":"ret"},{"k":"say","w":"모래시계","x":"도록이랑 문진이요. 무거워서 버릴까 했는데 가방에 있어요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"안쪽에도 못 머리가 똑같이 있어요. 가로 여섯 줄, 세로 다섯 줄. 못이 문을 뚫고 나온 것 같아요"},{"k":"ret"},{"k":"say","w":"모래시계","x":"한 군데에 몰려 있어요. 제가 볼 때 왼쪽에서 두 번째, 아래에서 네 번째 못. 그 둘레만 쇠가 하얘요"},{"k":"ret"},{"k":"if","c":"clue:바뀐 도면","to":851},{"k":"say","w":null,"x":"서하가 보낸 사진을 다시 키웠다. 같은 자리에 흐린 점이 있었다. 설명은 없다. 차문석은 도면에 센 빛을 대고 베끼다가, 뭔지도 모르는 점까지 옮겨 그린 것이다. 경수는 그 점을 보았다."},{"k":"if","c":"!clue:바뀐 도면","to":853},{"k":"say","w":null,"x":"경수는 이 문을 직접 단 사람이다. 바깥에서 자물쇠를 끼우며 핀의 자리를 보았을 것이다."},{"k":"say","w":null,"x":"그는 핀이 있다는 걸 알았다. 자리까지 알았다. 그런데 열지 못했다."},{"k":"hub","id":"h854","items":[{"label":"벽","pc":855,"end":866,"opt":true,"after":null}],"uses":[],"all":null,"puz":13,"go":"계속","end":867},{"k":"say","w":"늦은밤","x":"거기 벽에 다른 건 없어요?"},{"k":"say","w":"모래시계","x":"잠깐만요. 오빠 등 뒤에"},{"k":"say","w":"모래시계","x":"글씨가 있어요. 못 같은 걸로 긁은 거"},{"k":"say","w":"모래시계","x":"그대로 적을게요"},{"k":"say","w":"모래시계","x":"\"이경수 11월 9일 누가 밖에서 문 닫음 등 돌리고 있어서 못 봄\""},{"k":"say","w":"모래시계","x":"\"손잡이 없음 도면 바뀐 거임 늦은밤 잘못 아님\""},{"k":"say","w":"모래시계","x":"\"서하야 오빠 좀 늦는다 미안\""},{"k":"say","w":null,"x":"한동안 둘 다 아무 말도 하지 않았다."},{"k":"say","w":"모래시계","x":"오빠는 원래 사람을 너무 잘 믿어요"},{"k":"say","w":null,"x":"그 어두운 데서, 그는 답장도 하지 않은 사람을 감싸는 데 한 줄을 썼다."},{"k":"clue","n":"벽의 글씨"},{"k":"ret"},{"k":"say","w":"늦은밤","x":"왼쪽에서 다섯 번째. 아래에서 네 번째."},{"k":"say","w":"늦은밤","x":"도면은 바깥에서 본 그림이에요. 안에서는 좌우가 뒤집혀요."},{"k":"say","w":"모래시계","x":"..."},{"k":"say","w":"모래시계","x":"그럼 오빠는"},{"k":"say","w":"모래시계","x":"겨우 세 칸 옆이었네요"},{"k":"say","w":"늦은밤","x":"네."},{"k":"say","w":"늦은밤","x":"오빠가 틀린 게 아니에요. 캄캄했고, 자석도 없었고, 알려 줄 사람도 없었던 거예요."},{"k":"say","w":"모래시계","x":"붙였어요"},{"k":"say","w":"모래시계","x":"안에서 뭐가 따라와요. 묵직해요"},{"k":"say","w":"늦은밤","x":"천천히."},{"k":"say","w":"모래시계","x":"천천히"},{"k":"say","w":"모래시계","x":"딸깍했어요"},{"k":"got","n":"자석 문진"},{"k":"say","w":null,"x":"문이 열렸다. 달의 제단에서처럼. 한 사람은 그림을 들고, 한 사람은 그 앞에 서서."},{"k":"say","w":"모래시계","x":"오빠 명찰 가져갈게요"},{"k":"say","w":"모래시계","x":"조금만 기다리라고 했어요. 금방 사람들 데려온다고"},{"k":"say","w":"모래시계","x":"작업대 위가 텅 비었어요. 책장 뒤까지 그 사람이 다 쓸어 갔나 봐요"},{"k":"say","w":"모래시계","x":"책장은 안쪽에서 미니까 열렸어요"},{"k":"say","w":"늦은밤","x":"거긴 제가 그린 그대로니까요."},{"k":"say","w":"모래시계","x":"서재예요. 아무도 없어요"},{"k":"say","w":"모래시계","x":"근데 5번 문이 닫혔어요. 제가 꽂아 둔 손잡이도 없어요"},{"k":"say","w":"모래시계","x":"문틈으로 탄내가 나요. 뭘 태우나 봐요"},{"k":"time","v":"일요일 01:54"},{"k":"say","w":null,"x":"새벽 한 시 오십사 분."},{"k":"if","c":"report","to":897},{"k":"say","w":null,"x":"전화가 울렸다."},{"k":"say","w":"경찰","x":"도착했습니다. 집주인 분이 문을 열어 주셨는데, 혼자 계신다고 합니다. 이경수라는 사람은 모르신다는데요."},{"k":"say","w":"유진","x":"거짓말이에요. 서재에 사람이 있어요. 책장 뒤에 방이 있고요."},{"k":"say","w":"경찰","x":"일단 이야기를 더 들어 보고 안을 확인하겠습니다. 다시 전화드리죠."},{"k":"say","w":null,"x":"통화가 끊겼다. 또 그 말이었다. 모르는 사람이다. 전화 한 통으로 끝났던 석 달 전처럼."},{"k":"if","c":"!report","to":899},{"k":"say","w":null,"x":"경찰은 아직 산 아래를 돌고 있다. 삼십 분은 더 걸린다. 그 집에는 서하와 차문석, 둘뿐이다."},{"k":"say","w":"늦은밤","x":"서하 씨, 5번 문은"},{"k":"time","v":"일요일 01:55"},{"k":"say","w":"시스템","x":"점검 5분 전입니다. 일반 채팅과 귓속말이 종료되었습니다."},{"k":"say","w":"시스템","x":"봉인 귓속말은 한 통 보낼 수 있습니다."},{"k":"say","w":null,"x":"보내지 못한 글자가 회색으로 남았다."},{"k":"bg","v":"15"},{"k":"say","w":null,"x":"가방을 열었다. 달빛 봉인지 한 장. '나중에 진짜 중요한 말 있을 때 써요. 아끼다 못 쓰지 말고.'"},{"k":"say","w":null,"x":"석 달 동안 나는 이 게임에서 수만 마디를 했다. 이제 한 통이 남았다."},{"k":"say","w":null,"x":"이 말을 꼭 들어야 할 사람은 누구일까. 무엇을 보여 주어야 할까."},{"k":"final"},{"k":"time","v":"일요일 01:56"},{"k":"say","w":null,"x":"새벽 한 시 오십육 분. 봉인을 눌렀다."},{"k":"got","n":"달빛 봉인지"},{"k":"chend","lines":["귓속말은 작은 소리다. 한 사람에게만 닿으라고 만든 소리.","2년 전 한 사람이 나에게 그 소리를 냈고, 나는 듣지 못했다.","이번에는 내 차례다. 누군가 들어 주어야 한다."]},{"k":"goend"},{"k":"ending","n":1,"title":"2년 만의 답장"},{"k":"bg","v":"16"},{"k":"say","w":null,"x":"받는 사람 칸에 납땜왕이라고 적었다. 하지만 이 글은 차문석에게 쓰는 것이 아니다."},{"k":"say","w":"늦은밤","x":"이경수 기사님께."},{"k":"say","w":"늦은밤","x":"2년 늦은 답장입니다. 물어보신 7번 문의 손잡이는 제가 뺀 것이 아닙니다. 저는 사람이 들어가는 방에서 손잡이를 빼지 않습니다."},{"k":"say","w":"늦은밤","x":"기사님이 맞게 보셨습니다. 처음 도면을 함께 보냅니다. 다시 달아 주시겠다고 해서 고맙습니다."},{"k":"say","w":"늦은밤","x":"벽에 쓰신 글도 읽었습니다. 제 잘못이 아니라고 써 주셨는데, 늦게 읽은 것은 제 잘못입니다."},{"k":"say","w":"늦은밤","x":"동생분은 문을 열었습니다. 이제 늦지 않게 모시러 가겠습니다."},{"k":"say","w":"시스템","x":"봉인 귓속말을 보냈습니다."},{"k":"say","w":null,"x":"여기부터는 나중에 경찰에게 들은 이야기다."},{"k":"say","w":null,"x":"차문석은 현관에서 젖은 우산을 받아 주며 웃고 있었다고 한다. 경찰이 수첩을 넘기며 다시 물었다."},{"k":"say","w":"경찰","x":"이경수 씨를 정말 모르십니까?"},{"k":"say","w":"차문석","x":"처음 듣는 이름입니다. 이 집에는 저 혼자 삽니다."},{"k":"drop"},{"k":"say","w":null,"x":"물방울 소리였다. 비 오는 밤이라 처음에는 다들 천장을 보았다고 한다. 소리는 차문석의 외투 주머니에서 났다."},{"k":"say","w":"경찰","x":"휴대폰 확인하셔야 하는 거 아닙니까?"},{"k":"say","w":"차문석","x":"나중에 보면 됩니다."},{"k":"say","w":null,"x":"똑. 읽지 않은 귓속말이 있으면 이 게임은 한 번 더 알려 준다."},{"k":"say","w":null,"x":"소리를 끄려고 그가 휴대폰을 꺼냈다. 끄는 법을 몰라 화면만 환해졌다. 뒷면에 납땜 자국이 있는 낡은 휴대폰이었다. 화면에 첫 줄이 떠 있었다."},{"k":"say","w":null,"x":"'이경수 기사님께. 2년 늦은 답장입니다.'"},{"k":"say","w":null,"x":"빗소리만 들렸다고 한다. 차문석은 그제야 우산을 내려놓았다."},{"k":"say","w":null,"x":"경찰이 그의 다른 주머니에서 태엽 손잡이를 찾았다. 왼쪽으로 여섯 바퀴. 문이 천천히 열렸고, 서하가 명찰을 쥔 채 서 있었다."},{"k":"say","w":null,"x":"서하는 그 휴대폰을 한눈에 알아보았다. 요금을 2년 동안 자기가 낸 번호였다."},{"k":"say","w":null,"x":"새벽 네 시 점검이 끝났다. 물방울 소리가 났다."},{"k":"say","w":"모래시계","x":"밤님"},{"k":"say","w":"모래시계","x":"오빠 답장 받았어요"},{"k":"say","w":"모래시계","x":"2년 동안 요금 낸 거 하나도 안 아까워요"},{"k":"say","w":null,"x":"봄이 되어 우리는 처음 얼굴을 보았다. 서하는 이십 분 늦게 왔다. 묘 앞에는 새로 만든 문패가 있었다. '납땜왕의 집, 놀러 오셈'"},{"k":"say","w":null,"x":"나는 가방에서 작은 쇠 손잡이를 꺼내 그 옆에 놓았다. 안쪽에서 여는 손잡이였다."},{"k":"say","w":null,"x":"서하가 말했다. \"오빠, 답장 왔어.\""},{"k":"say","w":null,"x":"물음에는 늦더라도 답해야 한다. 듣는 사람이 거기 없어도, 누군가는 그 소리를 듣는다."},{"k":"fin"},{"k":"ending","n":2,"title":"모두가 들은 말"},{"k":"bg","v":"17"},{"k":"say","w":null,"x":"길드 전체. 쉰두 명에게 한꺼번에 보냈다."},{"k":"say","w":"늦은밤","x":"납땜왕을 기억하는 분들께."},{"k":"say","w":"늦은밤","x":"그 사람의 이름은 이경수입니다. 게임을 그만둔 게 아닙니다. 2년 전 11월 9일, 일하던 집에 갇혀 죽었습니다. 제가 그린 도면과 누군가 바꾼 도면, 그리고 그날 그가 저에게 물은 말을 함께 보냅니다."},{"k":"say","w":"늦은밤","x":"지금 납땜왕으로 접속한 사람은 그를 가둔 사람입니다. 그 집에 그의 동생이 있습니다. 도와주세요."},{"k":"say","w":null,"x":"아래에 주소를 적었다."},{"k":"say","w":null,"x":"30초 동안 아무 일도 없었다. 그러다 게임 밖에서 휴대폰이 울렸다. 서리였다. 길드 비상 연락망에 적어 둔 번호였다."},{"k":"say","w":"서리","x":"야 나 울면서 전화했어. 112에. 다른 애들도 하고 있어. 주소 그대로 불러 줬어. 도면 두 장도 보냈어"},{"k":"say","w":null,"x":"도면이 두 장이어서 모두 같은 것을 보았다. 하나에는 있고 하나에는 없는 것. 그리고 그것을 물어본 사람. 설명은 필요 없었다."},{"k":"if","c":"report","to":958},{"k":"say","w":null,"x":"현관에 서 있던 경찰의 무전기가 쉬지 않고 울렸다고 한다. 같은 주소로 신고가 열아홉 건. 전부 같은 이름을 말했다. 이경수. 처음 듣는 이름이라고 말한 지 2분이 지난 뒤였다. 경찰은 차문석을 앉혀 두고 안쪽 문을 하나씩 열었다."},{"k":"if","c":"!report","to":960},{"k":"say","w":null,"x":"차문석은 난로에 종이를 던지다 말고 승합차에 올랐다. 쓸 수 있는 산길은 하나뿐이었다. 신고 열아홉 건을 받은 경찰은 이미 그 길을 막고 있었다. 조수석에 경수의 휴대폰이 있었다."},{"k":"say","w":null,"x":"서하는 서재에서 나왔다. 구급차에 앉아 제일 먼저 한 말은 \"오빠도 데려가 주세요\"였다고 한다."},{"k":"say","w":null,"x":"다 타지 않은 종이와 쉰두 명이 저장한 그림이 남았다. 차문석은 도면을 고친 것도, 문을 닫은 것도 부인하지 못했다."},{"k":"say","w":null,"x":"'스스로 떠남'이라고 적혀 있던 기록이 고쳐졌다. 이경수. 일하던 곳에서 살해됨. 끝까지 문이 안전한지 물었던 사람."},{"k":"say","w":null,"x":"일주일 뒤, 길드하우스 별채에 줄이 생겼다. 다들 가구를 옮겨 보고, 틀리고, 웃고, 다시 옮겼다."},{"k":"say","w":"서리","x":"야 이거 진짜 어렵네"},{"k":"say","w":"모래시계","x":"오빠가 아무도 못 깰 거랬어요"},{"k":"say","w":"모래시계","x":"ㅋㅋ"},{"k":"say","w":null,"x":"혼자 들었다면 나는 또 늦었을 것이다. 귓속말도 쉰두 명이 함께 들으면 큰 소리가 된다."},{"k":"fin"},{"k":"ending","n":3,"title":"소문"},{"k":"bg","v":"18"},{"k":"say","w":null,"x":"길드 전체. 쉰두 명에게 한꺼번에 보냈다."},{"k":"say","w":"늦은밤","x":"납땜왕은 2년 전에 죽었습니다. 지금 그 이름으로 접속한 사람이 범인입니다. 그 집에 사람이 갇혀 있습니다. 믿어 주세요."},{"k":"say","w":"새벽라면","x":"?? 이벤트임?"},{"k":"say","w":"고양이발","x":"늦은밤님 해킹당하신 듯"},{"k":"say","w":"새벽라면","x":"근데 붙은 거 보니까 진짜 같기도 하고"},{"k":"say","w":"서리","x":"늦은밤, 이게 무슨 소리야. 이것만 봐선 모르겠어"},{"k":"say","w":null,"x":"빠진 것이 있었다. 하나를 보면 다음을 물었고, 물음에 답하기 전에 점검이 시작되었다."},{"k":"if","c":"att:위작 장부","to":980},{"k":"say","w":null,"x":"누군가 장부를 보고 신기해하며 다른 게시판에 퍼 날랐다. 그림 이야기로 댓글이 백 개 달렸다. 경수의 이름은 한 번도 나오지 않았다."},{"k":"say","w":null,"x":"길드원 쉰두 명에게는 헛소문이었다. 단 한 사람에게만 사실이었다. 납땜왕의 휴대폰에도 같은 글이 도착했으니까."},{"k":"if","c":"report","to":983},{"k":"say","w":null,"x":"차문석은 경찰에게 안쪽 열쇠를 가져오겠다고 말하고 차고로 갔다. 정중한 사람이라 아무도 따라가지 않았다. 십 분이 지나도록 돌아오지 않았다."},{"k":"if","c":"!report","to":985},{"k":"say","w":null,"x":"차문석은 그림 몇 점을 싣고 떠났다. 돌아가는 산길에서 순찰차와 마주쳤지만, 아무도 그 승합차를 세우지 않았다. 세울 이유를 아는 사람이 없었다."},{"k":"say","w":null,"x":"태엽 손잡이는 신발장 위에 가지런히 놓여 있었다. 경찰이 그것으로 서하를 꺼냈고, 서하가 그들을 데리고 다시 들어가 오빠를 데려왔다."},{"k":"say","w":null,"x":"경수는 찾았다. 차문석은 찾지 못했다."},{"k":"say","w":null,"x":"뉴스에는 산속 집에서 유해가 나왔다는 두 줄만 실렸다. 이름은 없었다."},{"k":"say","w":null,"x":"게시판에는 아직도 그 이야기가 돌아다닌다. 게임에서 귀신을 만난 사람 이야기. 갈수록 살이 붙어서 이제는 나도 못 알아보겠다."},{"k":"say","w":null,"x":"납땜왕의 이름은 그 뒤로 한 번도 켜지지 않았다. 다만 가끔 모르는 계정이 별채 앞에 서 있다가, 내가 다가가면 사라진다."},{"k":"fin"},{"k":"ending","n":4,"title":"둘만 아는 진실"},{"k":"bg","v":"19"},{"k":"say","w":null,"x":"모래시계. 서하에게 보냈다."},{"k":"say","w":"늦은밤","x":"서하 씨. 왼쪽이 제가 그린 도면, 오른쪽이 바뀐 도면이에요. 제 말 말고 두 장을 봐요."},{"k":"say","w":"늦은밤","x":"5번 문에도 안에서 여는 장치가 있어요. 문 왼쪽 맨 아래 판자를 발로 세게 밀어요. 제가 그린 모든 문에 하나씩, 빠짐없이 있어요."},{"k":"say","w":"늦은밤","x":"그리고 온 길을 거꾸로 와요. 종 방, 응접실, 복도, 시계 방. 이번에는 나오는 길이에요."},{"k":"say","w":null,"x":"답은 올 수 없었다. 두 시가 되자 화면이 까매졌다."},{"k":"say","w":null,"x":"나중에 서하는 두 장을 오래 보지 않았다고 말했다. 서명 끝이 떨린 쪽이 가짜라는 걸 한눈에 알았다고. 그리고 판자를 발로 찼다."},{"k":"say","w":null,"x":"응접실 벽난로에서 종이가 타고 있었다. 장부도, 도면도, 경수의 이름이 적힌 것은 모두. 서하는 꺼내려다 그만두었다. 나오라고 했으니까 나왔다고 했다."},{"k":"if","c":"report","to":1002},{"k":"say","w":null,"x":"현관에는 경찰이 서 있었다. 차문석이 이 집에는 자기 혼자 산다고 말하는 중이었고, 그 등 뒤에서 서하가 걸어 나왔다."},{"k":"if","c":"!report","to":1004},{"k":"say","w":null,"x":"차문석은 뒤뜰에서 차에 짐을 싣고 있었다. 서하는 현관문을 열고 빗속을 달렸다. 산 아래에서 올라오던 불빛이 서하 앞에 멈췄다."},{"k":"say","w":null,"x":"경수는 집으로 돌아왔다. 하지만 차문석은 문이 저절로 닫힌 줄 알았다고 말했다. 이름도 모르는 하청 기사였고, 말없이 그만둔 줄 알았다고. 고친 도면은 설계자에게 그렇게 받았다고."},{"k":"say","w":null,"x":"고친 도면은 재가 되었고 우리에게는 흐린 사진 한 장뿐이었다. 누가 고쳤는지 사진은 말해 주지 않는다. 경수의 귓속말에는 묻는 말만 있었고, 벽의 글씨에는 문을 닫은 사람의 이름이 없었다. 경수의 휴대폰은 끝내 나오지 않아서, 그날 밤 납땜왕으로 말한 사람이 누구인지도 밝히지 못했다."},{"k":"say","w":null,"x":"서하를 가둔 일은 밤중에 몰래 들어온 사람을 붙잡아 둔 일이 되었다."},{"k":"if","c":"att:위작 장부","to":1009},{"k":"say","w":null,"x":"장부 사진 덕분에 그는 가짜를 판 죄로 벌금을 냈다. 사람에 대한 값은 치르지 않았다."},{"k":"say","w":null,"x":"경수의 죽음으로 처벌받은 사람은 없다. 그 집은 이듬해 팔렸다."},{"k":"say","w":null,"x":"그해 첫눈이 오던 날 서하가 우리 집 벨을 눌렀다. 이십 분 늦었다. 손에 우산이 두 개 있었다."},{"k":"say","w":null,"x":"\"밤님은 우산 안 챙길 것 같아서요.\""},{"k":"say","w":null,"x":"진실은 두 장의 종이에 있고, 그 두 장을 다 본 사람은 둘뿐이다. 세상이 모르는 것을 둘이 안다. 어떤 날은 그것으로 견디고, 어떤 날은 그것 때문에 견디지 못한다."},{"k":"fin"},{"k":"ending","n":5,"title":"접속 종료"},{"k":"bg","v":"20"},{"k":"say","w":null,"x":"모래시계. 서하에게 보냈다."},{"k":"say","w":"늦은밤","x":"서하 씨. 5번 문 왼쪽 맨 아래 판자를 발로 세게 밀어요. 거기 안에서 여는 장치가 있어요. 온 길을 거꾸로 나와요. 저를 믿어요."},{"k":"say","w":null,"x":"보내고 나서야 알았다. 믿으라고만 하고, 믿을 이유는 다 보여 주지 않았다."},{"k":"say","w":null,"x":"두 시가 되자 화면이 까매졌다."},{"k":"say","w":null,"x":"서하는 내 말대로 문을 열었다. 그 문이 열리는 순간 무슨 생각을 했을지 나는 안다. 이 사람은 이 집을 정말 잘 아는구나. 차문석이 문을 닫으며 했다는 말도 떠올랐을 것이다. 늦은밤 님이 알려 줘서 잘 왔다."},{"k":"if","c":"report","to":1023},{"k":"say","w":null,"x":"서하는 현관에 있던 경찰에게 걸어가 오빠가 있는 곳을 말했다. 그리고 두 사람의 이름을 댔다. 차문석, 그리고 늦은밤."},{"k":"if","c":"!report","to":1025},{"k":"say","w":null,"x":"서하는 빗속을 달려 내려가다 경찰을 만났다. 오빠가 있는 곳을 말하고, 두 사람의 이름을 댔다. 차문석, 그리고 늦은밤."},{"k":"say","w":null,"x":"사흘 뒤 나는 조사를 받았다. 책상 위에 타다 남은 7번 도면이 놓여 있었다. 손잡이가 없는 도면에 내 서명이 있었다."},{"k":"say","w":"경찰","x":"이 서명, 본인 것이 맞습니까?"},{"k":"say","w":"유진","x":"제 이름은 맞아요. 제가 쓴 건 아니에요."},{"k":"say","w":null,"x":"내가 가진 도면을 냈다. 확인하는 데 시간이 걸린다고 했다. 차문석은 설계자가 시킨 대로 했을 뿐이라고 말했다고 한다."},{"k":"if","c":"att:읽지 않은 귓속말","to":1031},{"k":"say","w":null,"x":"경수의 귓속말도 냈다. 그 말은 내가 그 질문을 받았다는 증거이기도 했다. 왜 답하지 않았느냐고, 경찰도 물었다."},{"k":"say","w":null,"x":"그날 밤 접속했다. 친구 목록이 비어 있었다. 석 달 동안 맨 위에 있던 이름 자리에 짧은 안내가 떴다."},{"k":"say","w":"시스템","x":"모래시계 님이 친구 관계를 끊었습니다."},{"k":"say","w":null,"x":"언젠가 결과가 나오면 서하도 알게 될 것이다. 내가 한패가 아니었다는 걸. 그래도 그 이름이 다시 켜질지는 모르겠다."},{"k":"say","w":null,"x":"나는 아직 열한 시가 되면 접속한다. 던전 앞 모닥불에 앉는다. 둘이 아니면 깰 수 없는 문 앞에."},{"k":"fin"},{"k":"ending","n":6,"title":"거래"},{"k":"bg","v":"21"},{"k":"say","w":null,"x":"받는 사람 칸에 납땜왕이라고 적었다."},{"k":"say","w":"늦은밤","x":"차문석 씨. 당신이 한 일을 압니다. 증거도 있어요. 서하 씨를 보내 주세요."},{"k":"if","c":"report","to":1042},{"k":"say","w":null,"x":"경찰 앞에서 물방울 소리가 났지만 그는 게임 알림이라며 웃었다고 한다. 차를 내오겠다며 자리를 비웠다고 한다."},{"k":"say","w":null,"x":"1분 뒤, 이쪽에서도 물방울 소리가 났다. 경수의 가방에도 봉인지가 한 장 있었던 모양이다."},{"k":"say","w":"납땜왕","x":"보여 주신 것으로는 모자랍니다. 고친 도면에도 귀하의 서명이 있습니다. 문을 그린 사람도, 오늘 문을 열어 준 사람도 귀하입니다."},{"k":"if","c":"att:위작 장부","to":1046},{"k":"say","w":"납땜왕","x":"장부를 보신 것은 유감입니다. 그만큼 저도 급해졌습니다."},{"k":"say","w":"납땜왕","x":"경찰을 돌려보내십시오. 그러면 그 사람은 걸어서 집에 갑니다. 싫으시면 그 방 문을 다시 닫겠습니다."},{"k":"say","w":"납땜왕","x":"앞으로도 조용히 지내 주시면 됩니다."},{"k":"say","w":null,"x":"봉인지는 더 없었다. 대답은 행동으로만 할 수 있었다."},{"k":"say","w":null,"x":"증거를 다 갖춘 다음에 말을 걸었어야 했다. 아니면 다른 사람에게 말했어야 했다. 나는 112를 눌렀다."},{"k":"say","w":"유진","x":"신고 취소할게요. 게임에서 다툰 친구가 장난친 거였어요. 죄송합니다."},{"k":"if","c":"report","to":1053},{"k":"say","w":null,"x":"현관에 있던 경찰은 응접실만 둘러보고 돌아갔다. 차문석이 비 오는데 고생하셨다며 우산을 씌워 주었다고 한다."},{"k":"if","c":"!report","to":1055},{"k":"say","w":null,"x":"산길을 돌던 순찰차는 확인차 들렀다가 응접실만 둘러보고 돌아갔다. 차문석이 비 오는데 고생하셨다며 우산을 씌워 주었다고 한다."},{"k":"say","w":null,"x":"서하는 뒷문으로 나왔다. 그는 약속을 지켰다. 그게 제일 무서웠다."},{"k":"say","w":null,"x":"서하는 산을 내려가자마자 경찰서로 갔다. 장난 신고가 있던 집이라 쉽게 움직여 주지 않았다. 사흘 뒤에야 경찰이 책장을 열었을 때, 일곱 번째 방은 비어 있었다. 벽은 새로 칠했고 문에는 손잡이가 달려 있었다."},{"k":"say","w":null,"x":"경찰이 나에게 전화했다. 그날 정말 장난이었느냐고. 앞으로도 조용히 지내 달라던 말이 떠올랐다. 그는 이제 서하의 이름도 알고 있었다."},{"k":"say","w":"유진","x":"네. 장난이었어요."},{"k":"say","w":null,"x":"서하는 다시 접속하지 않았다."},{"k":"say","w":null,"x":"겨울이 끝날 무렵 메일이 왔다. 새 도면 의뢰였다. 보낸 사람은 최 실장. 값은 지난번의 두 배."},{"k":"say","w":null,"x":"'이번에는 방이 하나입니다. 안쪽 손잡이는 필요 없습니다.'"},{"k":"say","w":null,"x":"나는 그 메일을 지우지 못하고 있다. 답장도 하지 못하고 있다."},{"k":"fin"}],"puzzles":{"1":{"n":1,"name":"달의 제단","ask":"벽화의 순서대로 단추를 누른다.","wrong":[{"w":null,"x":"제단의 불이 꺼졌다 다시 켜진다."},{"w":"모래시계","x":"어 방금 여기 천장에서 돌 떨어졌어요. 천천히요 천천히"}],"special":[],"hints":["벽화는 순서를, 돌판은 이름을 알려 준다.","반달은 두 가지다. 어느 쪽이 밝은지 다시 보자.","둘째 칸은 왼쪽이 밝으니 하현, 넷째 칸은 오른쪽이 밝으니 상현이다."],"answer":"보름 → 하현 → 그믐 → 상현"},"2":{"n":2,"name":"시계 자물쇠","ask":"작은 문의 숫자 세 개를 정한다.","wrong":[{"w":"모래시계","x":"안 열려요... 자물쇠가 덜컥하고 다시 잠겨요"}],"special":[{"when":"472를 넣으면","lines":[{"w":"모래시계","x":"시계 걸린 순서대로 했는데 아니에요. 순서가 따로 있나 봐요"}]}],"hints":["시계는 숫자를, 엽서는 순서를 알려 준다.","벽에 걸린 순서가 아니라 여행한 순서다.","뉴욕, 런던, 서울 차례로 시계를 읽자."],"answer":"274"},"3":{"n":3,"name":"배전함","ask":"바늘을 정확히 7에 맞춘다. 켜는 순서도 고른다.","wrong":[{"w":"모래시계","x":"딱 소리 나더니 다 꺼졌어요. 깜짝이야..."}],"special":[{"when":"가와 나를 켜면","lines":[{"w":"모래시계","x":"바늘이 7에 갔는데 바로 떨어졌어요. 스티커에 둘은 같이 켜지 말라고 했잖아요"}]},{"when":"다를 먼저 켜면","lines":[{"w":"모래시계","x":"다가 안 올라가요. 뻑뻑해요. 먼저 켤 게 있나 봐요"}]}],"hints":["켠 스위치의 숫자를 모두 더하면 바늘의 자리가 된다.","7이 되는 짝은 둘뿐이고, 하나는 스티커가 막는다.","5와 2를 쓰되 스티커가 말한 순서를 지키자."],"answer":"라 → 다"},"4":{"n":4,"name":"그림 넷","ask":"눌러야 할 그림과 순서를 정한다.","wrong":[{"w":"모래시계","x":"액자들이 한꺼번에 튀어나왔어요. 처음부터 다시 해야 하나 봐요"}],"special":[{"when":"등대를 누르면","lines":[{"w":"모래시계","x":"등대를 누르니까 삑 소리가 나고 다 풀렸어요. 이건 건드리면 안 되나 봐요"}]}],"hints":["도록의 번호는 순서를 알려 준다. 그런데 하나는 누르면 안 된다.","벽의 그림과 도록의 설명을 하나씩 비교하자.","해가 반대쪽에 있는 그림을 빼고 번호가 작은 것부터 누르자."],"answer":"새 → 배 → 나무"},"5":{"n":5,"name":"종 셋","ask":"종을 네 번 친다.","wrong":[{"w":"모래시계","x":"종소리만 나고 아무 일도 없어요. 소리가 너무 커서 심장 떨어질 뻔"}],"special":[],"hints":["악보의 높이는 소리의 높이다.","종은 클수록 낮은 소리가 난다.","낮음, 높음, 중간, 높음 차례로 종을 고르자."],"answer":"빨강 → 노랑 → 파랑 → 노랑"},"6":{"n":6,"name":"공방 캐비닛","ask":"자물쇠의 숫자 세 개를 정한다.","wrong":[{"w":null,"x":"자물쇠가 헛돌았다. 과거의 내가 비웃는 것 같다."}],"special":[],"hints":["장부에는 빌려 간 순서와 돌아온 것이 적혀 있다.","돌아오지 않은 공구만 남기자.","니퍼, 드라이버, 인두의 걸이 번호를 차례로 읽자."],"answer":"851"},"7":{"n":7,"name":"톱니 장치","ask":"태엽 손잡이를 돌릴 방향과 바퀴 수를 정한다.","wrong":[{"w":"모래시계","x":"끝까지 돌렸는데 제자리로 풀려 버려요"}],"special":[{"when":"오른쪽으로 6바퀴를 고르면","lines":[{"w":"모래시계","x":"큰 톱니가 표지판이랑 반대로 돌아요"}]},{"when":"왼쪽으로 2바퀴를 고르면","lines":[{"w":"모래시계","x":"방향은 맞는 것 같은데 큰 톱니가 조금 돌다 말았어요"}]}],"hints":["표지판은 큰 톱니 이야기고, 손잡이는 작은 톱니에 끼운다.","24는 8의 세 배다. 큰 톱니가 한 바퀴 돌 때 작은 톱니는 몇 바퀴 돌까.","두 바퀴의 세 배를, 표지판과 반대 방향으로 돌리자."],"answer":"왼쪽으로 6바퀴"},"8":{"n":8,"name":"길드하우스","ask":"별 방, 파도 방, 잎 방에 놓을 가구를 고른다. [대화 기록]을 볼 수 있다.","wrong":[{"w":null,"x":"가구가 제자리로 돌아간다. 상자는 조용하다."}],"special":[{"when":"파도 방에 어항을 놓으면","lines":[{"w":null,"x":"물이 있다고 다 바다는 아니다. 걸려 있어야 한다."}]}],"hints":["이 집은 처음 온 곳이 아니다. 모래시계가 말해 준 방을 떠올리자.","[대화 기록]에서 멈춘 것, 벽에 걸린 바다, 소리 나는 것 셋을 찾자.","시계가 셋 있던 첫 방, 등대와 배가 걸린 방, 종이 셋 있던 방이다."],"answer":"별 = 시계, 파도 = 그림, 잎 = 종"},"9":{"n":9,"name":"납땜왕의 거짓말","ask":"그의 말 셋 가운데 거짓말 하나와, 그것을 깨는 기록을 고른다.","wrong":[{"w":null,"x":"이 기록은 그의 말을 깨지 못한다. 오히려 뒷받침한다."}],"special":[],"hints":["신호 이야기는 시각이 맞고, 기사라는 말은 옛 글과 맞는다.","납땜왕이 다른 사람 이야기를 한 글을 찾자.","자기가 이름을 지어 준 사람을 모를 수는 없다."],"answer":"\"모래시계라는 사람은 모르는 사람입니다\" + 게시판 2쪽의 글"},"10":{"n":10,"name":"문의 순서","ask":"서하가 문을 연 차례대로 장치 번호를 놓는다. [대화 기록]을 볼 수 있다.","wrong":[{"w":null,"x":"순서가 맞지 않는다. 서하가 실제로 문을 연 차례를 대화 기록에서 다시 보자."}],"special":[],"hints":["도면의 번호와 서하가 말한 장치를 짝지어 보자.","대화 기록은 위에서부터 시간 순서다.","시계, 배전함, 그림, 종, 톱니 차례다. 그 번호가 커지는지 작아지는지 보자."],"answer":"시계 1, 배전함 2, 그림 3, 종 4, 톱니 5"},"11":{"n":11,"name":"서재 책장","ask":"책 세 권을 누를 순서를 정한다.","wrong":[{"w":"모래시계","x":"책이 도로 튀어나왔어요"}],"special":[{"when":"배(31)를 고르면","lines":[{"w":"모래시계","x":"배는 비싸긴 한데 빨간 점이 없어요"}]}],"hints":["수첩의 말을 둘로 나누자. 어느 책인지, 어떤 순서인지.","빨간 점이 가짜 표시다. 값은 도록에 있다.","항아리 9억, 등대 4억, 말 1억 2천이다."],"answer":"33 → 27 → 08"},"12":{"n":12,"name":"우편함","ask":"보낸 사람과 날짜를 정해 찾는다.","wrong":[{"w":null,"x":"찾는 귓속말이 없습니다."}],"special":[{"when":"올해나 작년 11월 9일을 고르면","lines":[{"w":null,"x":"찾는 귓속말이 없습니다. 그날 그 사람은 이미 말을 할 수 없었다."}]}],"hints":["이름은 별채에서, 날짜는 수첩에서 찾을 수 있다.","수첩이 끊긴 날은 경수가 사라진 날이다.","이름은 문패 그대로, 날짜는 2년 전 11월 9일이다."],"answer":"납땜왕, 2년 전 11월 9일"},"13":{"n":13,"name":"마지막 문","ask":"서하가 문진을 붙일 못의 자리를 정한다. 서하가 안쪽에서 볼 때의 가로와 세로를 고른다.","wrong":[{"w":"모래시계","x":"붙긴 붙었는데 아무 소리도 안 나요"}],"special":[{"when":"왼쪽에서 2번째, 아래에서 4번째를 고르면","lines":[{"w":"모래시계","x":"여긴 오빠가 긁은 데예요. 안 움직여요. 오빠도 여기가 맞다고 생각했나 봐요"}]}],"hints":["도면 아래에 적힌 말을 다시 보자. 누가 어디에서 본 모습인가.","유진은 바깥에서, 서하는 안에서 같은 문을 본다. 위아래는 같지만 좌우는 다르다.","못은 가로로 여섯 개다. 바깥에서 왼쪽 두 번째는 안에서 오른쪽 두 번째다."],"answer":"왼쪽에서 5번째, 아래에서 4번째"}},"chapters":[{"n":1,"title":"달무리 온라인","pc":0},{"n":2,"title":"비 오는 밤","pc":124},{"n":3,"title":"응접실","pc":208},{"n":4,"title":"낡은 도면","pc":321},{"n":5,"title":"길드하우스","pc":419},{"n":6,"title":"답장","pc":524},{"n":7,"title":"일곱 번째 장치","pc":660},{"n":8,"title":"귓속말","pc":802}],"endings":{"1":{"n":1,"title":"2년 만의 답장","hidden":true,"pc":914},"2":{"n":2,"title":"모두가 들은 말","hidden":false,"pc":946},"3":{"n":3,"title":"소문","hidden":false,"pc":969},"4":{"n":4,"title":"둘만 아는 진실","hidden":false,"pc":991},"5":{"n":5,"title":"접속 종료","hidden":false,"pc":1014},"6":{"n":6,"title":"거래","hidden":false,"pc":1036}},"items":{"달빛 랜턴":"푸른 빛이 도는 등. \"눈에 보이지 않게 남긴 표시를 비춘다.\"","달빛 봉인지":"봉인 귓속말을 보낼 때 쓰는 종이. 한 통에 한 사람, 또는 길드 전체에게 보낸다. 그림이나 기록을 세 개까지 붙일 수 있다.","긴 구둣주걱":"끝이 갈고리처럼 살짝 굽은 쇠 주걱.","자석 문진":"손바닥만 한 검은 자석. 한번 붙으면 두 손으로 떼어야 한다.","태엽 손잡이":"네모난 구멍이 난 쇠 손잡이. 어딘가의 축에 끼우는 물건이다.","도면 원본":"유진이 3년 전에 그린 장치 도면. 귀퉁이마다 '늦은밤'이라는 서명이 있다.","검수용 자외선 펜":"끝에서 보랏빛이 나오는 펜. 검수할 때 볼 표시를 눈에 안 보이는 잉크로 남기던 시절에 썼다.","저택의 배치도":"종이 한 장. 여덟 칸이 한 줄로 구불구불 이어지고, 칸 사이마다 문이 하나씩 모두 일곱 개다. 첫 칸에 별, 셋째 칸에 파도, 넷째 칸에 잎. 마지막 칸은 까맣게 칠해져 있다. 어느 쪽이 입구인지는 적혀 있지 않다.","현관 깔개":"\"모양이 맞는 자리에만 놓인다\"는 설명이 붙은 작은 깔개. 한쪽이 둥글게 파여 있다.","경수의 수첩":"기름때 묻은 작은 수첩. 여러 장을 찍어 보냈다."},"final":{"rec":["모래시계 (서하)","납땜왕 (차문석)","길드 전체"],"att":["도면 원본","바뀐 도면","읽지 않은 귓속말","위작 장부","벽의 글씨"],"desc":{"모래시계":"5번 문 너머에 차문석이 있다. 서하는 혼자다. 나를 정말로 믿는지는 끝내 물어보지 못했다. 믿으려면 눈으로 볼 것이 있어야 한다.","납땜왕":"그의 손에 경수의 휴대폰이 있다. 보내면 반드시 그가 읽는다.","길드 전체":"쉰두 명. 자는 사람도, 웃어넘길 사람도 있다. 한 번에 믿게 하려면 빈틈이 없어야 한다.","도면 원본":"손잡이가 있는 7번 도면. 내가 그린 것.","바뀐 도면":"손잡이가 없는 7번 도면. 내 이름을 베낀 것.","읽지 않은 귓속말":"2년 전 11월 9일, 경수가 나에게 물은 말.","위작 장부":"차문석이 판 가짜들의 목록. 사람 이야기는 한 줄도 없다.","벽의 글씨":"경수가 마지막으로 남긴 말. 나를 감싼 한 줄이 있다."},"ask":"봉인 귓속말을 보내시겠습니까? 보낸 뒤에는 되돌릴 수 없습니다."}};
+</script>
+<script>
+// 진행기. 화면을 전혀 모르며, step()이 다음 사건 하나를 돌려준다. (tools/simulate.js 도 이것을 그대로 쓴다)
+"use strict";
+class Game {
+  constructor(story, save) {
+    this.S = story;
+    this.s = save ? JSON.parse(JSON.stringify(save)) : { pc: 0, stack: [], ch: 0, f: {}, bag: [], clues: [], log: [], att: [], to: null, hint: {}, bg: "02", place: "", time: "", end: 0 };
+  }
+  snapshot() { return this.mark || JSON.parse(JSON.stringify(this.s)); }
+  cond(c) {
+    if (c[0] === "!") return !this.cond(c.slice(1));
+    if (c.startsWith("clue:")) return this.s.clues.includes(c.slice(5));
+    if (c.startsWith("att:")) return this.s.att.includes(c.slice(4));
+    return !!this.s.f[c];
+  }
+  step() {
+    const s = this.s;
+    for (;;) {
+      const at = s.pc, o = this.S.ops[at];
+      if (!["if", "jmp", "ret", "goend"].includes(o.k)) this.mark = JSON.parse(JSON.stringify(s));
+      switch (o.k) {
+        case "if": s.pc = this.cond(o.c) ? at + 1 : o.to; continue;
+        case "jmp": s.pc = o.to; continue;
+        case "ret": s.pc = s.stack.pop(); continue;
+        case "goend": s.end = this.ending(); s.pc = this.S.endings[s.end].pc; continue;
+        case "say": { const again = s.log.includes(at); if (!again) s.log.push(at); s.pc++; return { ...o, at, again }; }
+        case "bg": case "place": case "time": s[o.k] = o.v; s.pc++; return { ...o };
+        case "ch": s.ch = o.n; s.pc++; return { ...o };
+        case "item": s.pc++; if (s.f["had:" + o.n]) continue; s.f["had:" + o.n] = 1; s.bag.push(o.n); return { ...o };
+        case "clue": s.pc++; if (s.clues.includes(o.n)) continue; s.clues.push(o.n); return { ...o };
+        case "got": s.pc++; if (!s.bag.includes(o.n)) continue; s.bag = s.bag.filter((n) => n !== o.n); return { ...o };
+        case "hub": {
+          const v = this.hub(o);
+          if (o.all != null && !s.f[o.id + "all"] && v.items.length && this.looked(o)) { s.f[o.id + "all"] = 1; s.stack.push(at); s.pc = o.all; continue; }
+          return { k: "hub", ...v };
+        }
+        case "ending": s.place = s.time = ""; s.pc++; return { ...o };
+        case "choice": case "final": case "fin": return { ...o, at };
+        default: s.pc++; return { ...o, at };
+      }
+    }
+  }
+  // ---- 조사 ----
+  get cur() { return this.S.ops[this.s.pc]; }
+  key(o, label) { return o.id + ":" + label; }
+  looked(o) { return o.items.every((t) => t.opt || this.s.f[this.key(o, t.label)]); }
+  used(o) { return o.uses.every((u) => this.s.f[this.key(o, "use " + u.item)]); }
+  hub(o) {
+    const f = this.s.f;
+    const items = o.items.filter((t) => !t.after || f[this.key(o, "use " + t.after)]).map((t) => ({ label: t.label, seen: !!f[this.key(o, t.label)], opt: t.opt }));
+    const ready = this.looked(o) && this.used(o);
+    return { id: o.id, items, ready, puz: o.puz, go: o.go, waitUse: !this.used(o) && items.every((t) => t.seen || t.opt) };
+  }
+  look(label) {
+    const o = this.cur, t = o.items.find((x) => x.label === label);
+    this.s.f[this.key(o, label)] = 1;
+    if (label === "모래시계의 사진") this.s.f.photo = 1;
+    this.s.stack.push(this.s.pc); this.s.pc = t.pc;
+  }
+  // 이 조사 목록에서 이미 본 글 (퍼즐 화면의 '알아낸 것')
+  notes() {
+    const o = this.cur, out = [];
+    for (const t of o.items) if (this.s.f[this.key(o, t.label)]) out.push({ label: t.label, lines: this.lines(t) });
+    return out;
+  }
+  lines(t) { return this.S.ops.slice(t.pc, t.end).filter((x) => x.k === "say").map((x) => ({ w: x.w, x: x.x })); }
+  use(item, target) { // 맞으면 true
+    const o = this.cur; if (o.k !== "hub") return false;
+    const u = o.uses.find((x) => x.item === item && (x.target === "*" || x.target === target));
+    if (!u || this.s.f[this.key(o, "use " + item)]) return false;
+    if (u.target !== "*" && !this.s.f[this.key(o, u.target)]) return false;
+    this.s.f[this.key(o, "use " + item)] = 1;
+    this.s.stack.push(this.s.pc); this.s.pc = u.pc; return true;
+  }
+  leave() { this.s.pc = this.cur.end; }
+  // ---- 퍼즐 ---- 맞으면 null, 틀리면 보여 줄 글
+  solve(ans) {
+    const o = this.cur, p = this.S.puzzles[o.puz], d = PUZZLES[o.puz];
+    if (JSON.stringify(ans) === JSON.stringify(d.answer)) { this.s.pc = o.end; return null; }
+    const k = d.special ? d.special(ans) : -1;
+    return k >= 0 ? p.special[k].lines : p.wrong;
+  }
+  hint(open) { const n = this.cur.puz; if (open) this.s.hint[n] = Math.min(3, (this.s.hint[n] || 0) + 1); return this.S.puzzles[n].hints.slice(0, this.s.hint[n] || 0); }
+  choose(i) { const o = this.cur; if (o.imp) this.s.f.report = i === 0 ? 1 : 0; this.s.f[o.id] = i + 1; this.s.pc = o.to[i]; }
+  // ---- 마지막 귓속말 ----
+  send(to, att) { this.s.to = to; this.s.att = att.slice(0, 3); this.s.pc++; }
+  ending() {
+    const { to, att } = this.s, has = (...n) => n.every((x) => att.includes(x));
+    if (to === 1) return has("읽지 않은 귓속말", "도면 원본", "벽의 글씨") && this.s.f.report ? 1 : 6;
+    if (to === 2) return has("도면 원본", "바뀐 도면", "읽지 않은 귓속말") ? 2 : 3;
+    return has("도면 원본", "바뀐 도면") ? 4 : 5;
+  }
+}
+
+// 퍼즐 13개의 모양과 정답. 글(문제, 오답 글, 힌트)은 story.txt 에 있다.
+// special(답) = story.txt 의 [조건] 몇 번째 글을 보여 줄지 (-1 이면 보통 오답 글)
+const PUZZLES = {
+  1: { kind: "seq", opts: ["상현", "하현", "보름", "그믐"], len: 4, answer: ["보름", "하현", "그믐", "상현"] },
+  2: { kind: "dials", answer: [2, 7, 4], special: (a) => (a.join("") === "472" ? 0 : -1) },
+  3: { kind: "switch", opts: [["가", 3], ["나", 4], ["다", 5], ["라", 2]], goal: 7, answer: ["라", "다"],
+    special: (a) => (a.length === 2 && a.includes("가") && a.includes("나") ? 0 : a.includes("다") && (!a.includes("라") || a.indexOf("다") < a.indexOf("라")) ? 1 : -1) },
+  4: { kind: "seq", opts: ["새", "등대", "배", "나무"], len: 3, trap: "등대", answer: ["새", "배", "나무"], special: (a) => (a.includes("등대") ? 0 : -1) },
+  5: { kind: "seq", opts: ["빨강", "파랑", "노랑"], len: 4, bell: true, answer: ["빨강", "노랑", "파랑", "노랑"] },
+  6: { kind: "dials", answer: [8, 5, 1] },
+  7: { kind: "turn", answer: ["왼쪽", 6], special: (a) => (a[0] === "오른쪽" && a[1] === 6 ? 0 : a[0] === "왼쪽" && a[1] === 2 ? 1 : -1) },
+  8: { kind: "assign", slots: ["별 방", "파도 방", "잎 방"], opts: ["침대", "커다란 그림", "어항", "멈춘 시계", "종"], answer: ["멈춘 시계", "커다란 그림", "종"], special: (a) => (a[1] === "어항" ? 0 : -1) },
+  9: { kind: "pair", left: ["나는 그 집의 장치를 단 시공 기사입니다.", "모래시계라는 사람은 모르는 사람입니다.", "문이 열리면 신호가 옵니다."],
+    right: ["벨 신호", "게시판 1쪽의 글, 2년 전 10월", "게시판 2쪽의 글, 2년 전 8월"], answer: [1, 2] },
+  10: { kind: "seq", len: 5, once: true,
+    opts: ["4번 종", "2번 계기판", "5번 톱니", "1번 숫자 자물쇠", "3번 눌리는 액자"], answer: ["1번 숫자 자물쇠", "2번 계기판", "3번 눌리는 액자", "4번 종", "5번 톱니"], log: true },
+  11: { kind: "seq", opts: ["08 말", "12 새", "27 등대", "31 배", "33 항아리", "45 나무"], len: 3, answer: ["33 항아리", "27 등대", "08 말"], special: (a) => (a.includes("31 배") ? 0 : -1) },
+  12: { kind: "mail", names: ["납땜대왕", "땜장이", "납땜왕2", "은빛납땜", "납땜왕"], years: ["올해", "작년", "2년 전"], answer: ["납땜왕", "2년 전", 11, 9],
+    special: (a) => (a[0] === "납땜왕" && a[1] !== "2년 전" && a[2] === 11 && a[3] === 9 ? 0 : -1) },
+  13: { kind: "grid", cols: 6, rows: 5, answer: [5, 4], special: (a) => (a[0] === 2 && a[1] === 4 ? 0 : -1) },
+};
+PUZZLES[8].log = true;
+const ENDING_BOOK = { // 엔딩 도감: [잠겼을 때, 열렸을 때] (확정 대사의 표)
+  1: ["물음에는 답해야 한다", "이경수 기사님께."],
+  2: ["빈틈이 없으면 모두가 믿는다", "쉰두 명의 귓속말"],
+  3: ["하나가 빠진 이야기", "게임에서 귀신을 만난 사람 이야기"],
+  4: ["두 장을 나란히 놓으면", "우산 두 개"],
+  5: ["믿으라고만 말하면", "비어 있는 맨 윗자리"],
+  6: ["모자란 채로 말을 걸면", "손잡이는 필요 없습니다"],
+};
+if (typeof module !== "undefined") module.exports = { Game, PUZZLES, ENDING_BOOK };
+</script>
+<script>
+// 소리. 파일 없이 만든다: 물방울(귓속말), 종, 딸깍, 빗소리.
+"use strict";
+const FX = (() => {
+  let ac = null, rain = null, on = true;
+  const ctx = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; };
+  function tone(f0, f1, dur, vol, type = "sine", when = 0) {
+    if (!on || !ctx()) return;
+    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+  }
+  function setRain(v) { // 0~1
+    if (!on) v = 0;
+    if (!v && !rain) return;
+    if (!ctx()) return;
+    if (!rain) {
+      const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = b; s.loop = true; f.type = "lowpass"; f.frequency.value = 1100; g.gain.value = 0; s.connect(f).connect(g).connect(ac.destination); s.start(); rain = g;
+    }
+    rain.gain.setTargetAtTime(v * 0.035, ac.currentTime, 0.8);
+  }
+  return {
+    set on(v) { on = v; if (!v && rain) rain.gain.value = 0; }, get on() { return on; },
+    drop() { tone(520, 1250, 0.17, 0.2); tone(700, 1500, 0.1, 0.07, "sine", 0.12); },
+    bell(n) { const f = [262, 392, 588][n]; tone(f, f, 1.6, 0.17); tone(f * 2.76, f * 2.76, 0.7, 0.04); },
+    click() { tone(210, 120, 0.06, 0.09, "triangle"); },
+    open() { tone(150, 90, 0.22, 0.18, "triangle"); tone(330, 330, 0.5, 0.05, "sine", 0.15); },
+    bad() { tone(120, 70, 0.2, 0.16, "triangle"); },
+    rain: setRain,
+  };
+})();
+</script>
+<script>
+// 마지막 귓속말을 보낸 사람 수 (Firebase, 다른 모음집 게임과 같은 프로젝트). 배포 주소에서만 켜지고, 안 되면 숫자만 안 보인다.
+"use strict";
+const COUNT = (() => {
+  const P = "seryn-onboarding", KEY = "AIzaSyA8-MGweBNch69FOFpxgpK2CxsLuvaIfl4"; // 웹 API 키 (공개용)
+  const on = location.hostname === "moumzipgame1.github.io";
+  const doc = `projects/${P}/databases/(default)/documents`, base = "https://firestore.googleapis.com/v1/";
+  return {
+    async get() {
+      if (!on) return null;
+      try { const r = await fetch(`${base}${doc}/stats/whisper?key=${KEY}`); if (!r.ok) return null; const j = await r.json(); return Number(j.fields.n.integerValue) || null; } catch (e) { return null; }
+    },
+    async add() {
+      if (!on) return;
+      try { await fetch(`${base}${doc}:commit?key=${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes: [{ transform: { document: `${doc}/stats/whisper`, fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }] } }] }) }); } catch (e) { /* 숫자만 안 오른다 */ }
+    },
+  };
+})();
+</script>
+<script>
+// 퍼즐 13개의 조작 화면. build(답을 보내는 함수) → 화면 조각
+"use strict";
+const h = (tag, at, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(at || {})) { if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v); }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c);
+  return el;
+};
+const PZ = {
+  seq(d, send) {
+    let a = []; const tray = h("p", { class: "tray" });
+    const draw = () => { tray.replaceChildren(...(a.length ? a.map((x) => h("b", {}, x)) : ["아직 누르지 않았다"])); };
+    const reset = () => { a = []; draw(); };
+    draw();
+    return [tray, h("div", { class: "row" }, d.opts.map((x, i) => h("button", { onclick() {
+      if (d.once && a.includes(x)) return;
+      if (d.bell) FX.bell(i); else FX.click();
+      a.push(x); draw();
+      if (x === d.trap || a.length === d.len) { const b = a; setTimeout(() => { reset(); send(b); }, d.bell ? 650 : 300); a = []; }
+    } }, x))), h("button", { onclick: reset }, "처음부터")];
+  },
+  dials(d, send) {
+    const v = [0, 0, 0];
+    return [h("div", { class: "dials" }, v.map((_, i) => {
+      const o = h("output", {}, "0"), t = (n) => () => { v[i] = (v[i] + n + 10) % 10; o.textContent = v[i]; FX.click(); };
+      return h("div", { class: "dial" }, h("button", { onclick: t(1), "aria-label": `${i + 1}번째 숫자 올리기` }, "▲"), o, h("button", { onclick: t(-1), "aria-label": `${i + 1}번째 숫자 내리기` }, "▼"));
+    })), h("button", { class: "main", onclick: () => send([...v]) }, "당겨 본다")];
+  },
+  switch(d, send) {
+    let on = []; const val = Object.fromEntries(d.opts), bar = h("i"), num = h("p", {}), row = h("div", { class: "row" });
+    const sum = () => on.reduce((s, x) => s + val[x], 0);
+    const draw = () => {
+      bar.style.width = Math.min(100, sum() * 10) + "%"; num.textContent = `바늘 ${sum()} · 빨간 줄 ${d.goal}`;
+      row.replaceChildren(...d.opts.map(([x, n]) => h("button", { "aria-pressed": String(on.includes(x)), onclick() {
+        FX.click();
+        if (on.includes(x)) { on = on.filter((y) => y !== x); draw(); return; }
+        if (x === "다" && !on.includes("라")) { send(["다"]); return; }
+        on.push(x); draw();
+        if (sum() >= d.goal) { const a = on; on = []; setTimeout(() => { draw(); send(a); }, 500); }
+      } }, `${x} (${n}) ${on.includes(x) ? "켜짐" : "꺼짐"}`)));
+    };
+    draw();
+    return [h("div", { class: "gauge" }, bar, h("u", { style: `left:${d.goal * 10}%` })), num, row];
+  },
+  turn(d, send) {
+    let dir = null, n = 1; const o = h("output", {}, "1바퀴"), go = h("button", { class: "main", disabled: true, onclick: () => send([dir, n]) }, "돌린다");
+    const ds = ["왼쪽", "오른쪽"].map((x) => h("button", { "aria-pressed": "false", onclick() { dir = x; go.disabled = false; ds.forEach((b) => b.setAttribute("aria-pressed", String(b === this))); FX.click(); } }, x));
+    const t = (k) => () => { n = Math.max(1, Math.min(12, n + k)); o.textContent = n + "바퀴"; FX.click(); };
+    return [h("div", { class: "row" }, ds), h("div", { class: "dials" }, h("div", { class: "dial" }, h("button", { onclick: t(1), "aria-label": "한 바퀴 더" }, "▲"), o, h("button", { onclick: t(-1), "aria-label": "한 바퀴 덜" }, "▼"))), go];
+  },
+  assign(d, send) {
+    const a = d.slots.map(() => null), box = h("div", { class: "stack" }), go = h("button", { class: "main", onclick: () => send([...a]) }, "이대로 놓는다");
+    const draw = () => {
+      go.disabled = a.includes(null);
+      box.replaceChildren(...d.slots.map((s, i) => h("div", { class: "slot" }, h("h3", {}, s), h("div", { class: "row" }, d.opts.map((x) => h("button", { "aria-pressed": String(a[i] === x), onclick() {
+        const j = a.indexOf(x); if (j >= 0) a[j] = null; if (j !== i) a[i] = x; FX.click(); draw();
+      } }, x))))));
+    };
+    draw(); return [box, go];
+  },
+  pair(d, send) {
+    const v = [null, null], go = h("button", { class: "main", disabled: true, onclick: () => send([...v]) }, "기록을 내민다");
+    const col = (list, k) => { const bs = list.map((x, i) => h("button", { class: "pick", "aria-pressed": "false", onclick() { v[k] = i; bs.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); go.disabled = v.includes(null); FX.click(); } }, x)); return h("div", { class: "stack" }, bs); };
+    return [h("h3", {}, "납땜왕의 말"), col(d.left, 0), h("h3", {}, "내밀 기록"), col(d.right, 1), go];
+  },
+  mail(d, send) {
+    const v = [null, null, 1, 1], go = h("button", { class: "main", disabled: true, onclick: () => send([...v]) }, "찾기");
+    const row = (list, k) => { const bs = list.map((x) => h("button", { "aria-pressed": "false", onclick() { v[k] = x; bs.forEach((b) => b.setAttribute("aria-pressed", String(b === this))); go.disabled = v.includes(null); FX.click(); } }, x)); return h("div", { class: "row" }, bs); };
+    const num = (k, max, unit) => { const o = h("output", {}, "1" + unit), t = (n) => () => { v[k] = (v[k] - 1 + n + max) % max + 1; o.textContent = v[k] + unit; FX.click(); }; return h("div", { class: "dial" }, h("button", { onclick: t(1), "aria-label": unit + " 올리기" }, "▲"), o, h("button", { onclick: t(-1), "aria-label": unit + " 내리기" }, "▼")); };
+    return [h("h3", {}, "보낸 사람"), row(d.names, 0), h("h3", {}, "날짜"), row(d.years, 1), h("div", { class: "dials" }, num(2, 12, "월"), num(3, 31, "일")), go];
+  },
+  grid(d, send) {
+    let v = null; const say = h("p", {}, "서하가 안쪽에서 본 문. 못을 하나 고른다."), go = h("button", { class: "main", disabled: true, onclick: () => send([...v]) }, "여기에 문진을 붙이라고 한다"), bs = [];
+    for (let r = d.rows; r >= 1; r--) for (let c = 1; c <= d.cols; c++) bs.push(h("button", { "aria-pressed": "false", "aria-label": `왼쪽에서 ${c}번째, 아래에서 ${r}번째 못`, onclick() {
+      v = [c, r]; bs.forEach((b) => b.setAttribute("aria-pressed", String(b === this))); say.textContent = `왼쪽에서 ${c}번째, 아래에서 ${r}번째`; go.disabled = false; FX.click();
+    } }));
+    return [say, h("div", { class: "nails" }, bs), go];
+  },
+};
+</script>
+<script>
+// 화면: 진행기(Game)의 사건을 받아 그리고, 누른 것을 돌려준다.
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id), S = STORY;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // ---------- 저장 ----------
+  const KEY = "whisper.v1";
+  let D = {};
+  try { D = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* 저장 불가 */ }
+  D = Object.assign({ save: null, ch: {}, last: null, ends: {}, read: [], opt: {} }, D);
+  D.opt = Object.assign({ sound: true, skip: false }, D.opt);
+  if (D.ver !== STORY_VER) { // 글이 바뀌면 위치 번호가 달라지므로 이어하기는 지우고 엔딩 기록만 남긴다
+    D.save = D.last = null; D.ch = {}; D.read = []; D.ver = STORY_VER;
+  }
+  const read = new Set(D.read);
+  const write = () => { D.read = [...read]; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장 불가 */ } };
+  FX.on = D.opt.sound;
+
+  // ---------- 그림 ---------- img/01.webp(또는 png, jpg)가 있으면 쓰고, 없으면 단색
+  const TONE = { "01": "#1d3238", "02": "#2f3b3a", "03": "#25404a", "04": "#3a3b33", "05": "#1c2c33", "06": "#2a2e2b", "07": "#38352c", "08": "#43402f", "09": "#234043", "10": "#1f3a45", "11": "#45402f", "12": "#18262b", "13": "#262a28", "14": "#141c1f", "15": "#28404a", "16": "#5b6a55", "17": "#4a4d3c", "18": "#2c3f44", "19": "#4a4638", "20": "#222b2e", "21": "#2c363a", "22": "#22363d" };
+  const pics = {};
+  const probe = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(u); i.onerror = no; i.src = u; });
+  const pic = (n) => pics[n] || (pics[n] = ["webp", "png", "jpg"].reduce((p, x) => p.catch(() => probe(`img/${n}.${x}`)), Promise.reject()).catch(() => null));
+  function paint(el, n) { el.dataset.n = n; el.style.backgroundColor = TONE[n]; pic(n).then((u) => { if (el.dataset.n === n) el.style.backgroundImage = u ? `url("${u}")` : "none"; }); }
+  const ITEMS = ["달빛 랜턴", "달빛 봉인지", "긴 구둣주걱", "자석 문진", "태엽 손잡이", "도면 원본", "검수용 자외선 펜", "현관 깔개", "경수의 수첩"];
+  function itemPic(n) {
+    const el = h("span", { class: "pic" }), i = ITEMS.indexOf(n);
+    if (i >= 0) { paint(el, "22"); el.style.backgroundPosition = `${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`; }
+    return el;
+  }
+  const map = () => h("div", { class: "map", role: "img", "aria-label": "여덟 칸이 이어진 배치도. 첫 칸 별, 셋째 칸 파도, 넷째 칸 잎, 마지막 칸은 까맣다" }, ["별", "", "파도", "잎", "", "", "", ""].map((x) => h("i", {}, x)));
+
+  // ---------- 화면 조각 ----------
+  const feed = $("feed"), acts = $("acts");
+  let G = null, run = 0, tap = null, hub = null, aim = null, back = null;
+  const VOICE = ["112", "유진", "경찰", "차문석"];
+  let lastWho = null;
+  function add(el) { feed.append(el); while (feed.children.length > 140) feed.firstChild.remove(); feed.scrollTop = feed.scrollHeight; return el; }
+  function line(w, x) {
+    let el;
+    if (!w) el = h("p", { class: "nar" }, x);
+    else if (w === "시스템") el = h("p", { class: "sys" }, x);
+    else if (VOICE.includes(w)) el = h("p", { class: "voice" }, h("b", {}, w), x);
+    else el = h("div", { class: `msg${w === "늦은밤" ? " me" : ""}${w === "납땜왕" ? " wang" : ""}${w === lastWho ? " run" : ""}` }, h("b", {}, w), h("span", {}, x));
+    lastWho = w; return el;
+  }
+  function photo(n) {
+    const el = h("div", { class: "photo", role: "img", "aria-label": "모래시계가 보낸 사진" }); paint(el, n);
+    if (n === "06") el.append(h("small", {}, h("span", {}, "한울텔레콤"), h("span", { class: "sig" }, h("i"), h("i"), h("i"), h("i")), h("span", {}, "61%"), h("span", {}, "23:05")));
+    return el;
+  }
+  function toast(t) { const p = h("p", {}, t); $("toasts").append(p); while ($("toasts").children.length > 3) $("toasts").firstChild.remove(); setTimeout(() => p.remove(), 2600); }
+  function ring() { FX.drop(); const r = $("ring"); r.classList.remove("on"); void r.offsetWidth; r.classList.add("on"); }
+  function setScene() {
+    const s = G.s; paint($("art"), s.bg);
+    const [day, t] = (s.time || " ").split(" ");
+    $("clock").replaceChildren(h("small", {}, day), t || ""); $("place").textContent = s.place;
+    FX.rain(["05", "12"].includes(s.bg) ? 1 : s.bg === "07" || s.bg === "08" ? 0.6 : 0);
+  }
+  const press = () => new Promise((r) => { tap = r; });
+  const poke = () => { if (tap && $("sheet").hidden && $("card").hidden) { const t = tap; tap = null; t(); } };
+  feed.addEventListener("click", poke);
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("sheet").hidden) closeSheet();
+    else if ((e.key === " " || e.key === "Enter") && !e.target.closest("button,summary") && !e.repeat) { e.preventDefault(); poke(); }
+  });
+
+  // ---------- 진행 ----------
+  async function pause(known) {
+    if (["hub", "choice", "final"].includes(new Game(S, G.s).step().k)) return; // 다음이 고르는 화면이면 바로 보여 준다
+    if (known && D.opt.skip) { await wait(12); return; }
+    const m = add(h("p", { id: "more" }, "눌러서 계속"));
+    await press(); m.remove();
+  }
+  function start(save) {
+    const me = ++run; G = new Game(S, save); back = null;
+    $("title").hidden = true; $("card").hidden = true; $("game").hidden = false; closeSheet();
+    feed.replaceChildren(); acts.replaceChildren(); lastWho = null;
+    if (save) for (const at of G.s.log.slice(-14)) add(line(S.ops[at].w, S.ops[at].x));
+    setScene(); loop(me);
+  }
+  async function loop(me) {
+    while (me === run) {
+      const e = G.step(); D.save = G.snapshot();
+      if (["choice", "hub", "ch", "chend", "final"].includes(e.k)) write();
+      await show(e, me);
+    }
+  }
+  async function show(e, me) {
+    const live = () => me === run;
+    if (e.k === "say") {
+      const known = read.has(e.at), fast = known && D.opt.skip;
+      if (!fast && ["모래시계", "납땜왕", "서리"].includes(e.w)) { const d = add(h("p", { class: "dots", "aria-hidden": "true" }, "···")); await wait(e.w === "납땜왕" ? 650 : 360); d.remove(); if (!live()) return; }
+      add(line(e.w, e.x)); read.add(e.at); write(); await pause(known);
+    } else if (e.k === "drop") { add(h("p", { class: "nar" }, "똑.")); lastWho = null; ring(); await pause(); }
+    else if (e.k === "photo") { add(photo(e.v)); lastWho = null; }
+    else if (["bg", "place", "time"].includes(e.k)) setScene();
+    else if (e.k === "item") { toast(`${e.n} 얻음`); FX.click(); add(h("p", { class: "sys" }, `${e.n}. ${e.x}`)); lastWho = null; await pause(); }
+    else if (e.k === "clue") { toast(`단서: ${e.n}`); }
+    else if (e.k === "got") toast(`${e.n} 회수됨`);
+    else if (e.k === "choice") {
+      const i = await new Promise((r) => acts.replaceChildren(...e.opts.map((x, i) => h("button", { class: e.imp ? "say heavy" : "say", onclick: () => r(i) }, x)), (feed.scrollTop = 1e9, "")));
+      if (!live()) return; acts.replaceChildren(); G.choose(i); lastWho = null;
+    } else if (e.k === "hub") await doHub(e, live);
+    else if (e.k === "ch") {
+      D.ch[e.n] = D.save; write(); feed.replaceChildren(); lastWho = null;
+      await card(false, h("p", { class: "warn", style: "text-align:start" }, `${e.n}장`), h("h2", {}, e.title), h("button", { class: "main" }, "시작"));
+    } else if (e.k === "chend") {
+      await card(false, ...e.lines.map((x, i) => h("p", { class: "nar", style: `animation-delay:${i * 0.7}s` }, x)), h("button", { class: "main" }, G.s.ch < 8 ? "다음 장으로" : "계속"));
+    } else if (e.k === "final") await doFinal(live);
+    else if (e.k === "ending") { D.save = null; COUNT.add(); feed.replaceChildren(); $("clock").textContent = ""; $("place").textContent = ""; }
+    else if (e.k === "fin") {
+      const n = G.s.end; D.ends[n] = D.ends[n] || Date.now(); D.save = null; write(); run++;
+      const c = $("card"); $("game").hidden = true; FX.rain(0); c.className = "art"; c.hidden = false; const seen = Object.keys(D.ends).length;
+      c.replaceChildren(h("h2", {}, S.endings[n].title), h("p", { class: "nar" }, ENDING_BOOK[n][1]), h("p", { class: "warn", style: "text-align:start" }, `엔딩 ${seen} / 6`),
+        h("button", { class: "main", onclick: () => start(D.last) }, "마지막 귓속말을 다시 쓴다"), h("button", { onclick: openBook }, "엔딩 도감"), h("button", { onclick: toTitle }, "시작 화면으로"));
+    }
+    // 끊긴 흐름은 loop 가 스스로 멈춘다
+  }
+  function card(art, ...kids) {
+    const c = $("card"); c.className = art ? "art" : ""; c.replaceChildren(...kids); c.hidden = false; c.scrollTop = 0;
+    return new Promise((r) => { const b = c.querySelector("button"); b.onclick = () => { c.hidden = true; r(); }; b.focus({ preventScroll: true }); });
+  }
+
+  // ---------- 조사 ----------
+  function doHub(v, live) {
+    hub = v; aim = null;
+    return new Promise((done) => {
+      const end = () => { hub = null; acts.classList.remove("aim"); acts.replaceChildren(); if (live()) done(); };
+      const draw = () => {
+        acts.classList.toggle("aim", !!aim);
+        const bs = v.items.map((t) => h("button", { class: t.seen ? "seen" : "new", onclick() {
+          if (aim) { const it = aim; aim = null; if (G.use(it, t.label)) return end(); toast("여기에는 쓸 수 없다"); draw(); return; }
+          G.look(t.label); lastWho = null; add(h("p", { class: "look" }, t.label)); end();
+        } }, t.label));
+        const head = aim ? h("p", {}, `${aim}, 어디에 쓸까?`) : v.waitUse ? h("p", {}, "가방에 여기서 쓸 만한 물건이 있다.") : null;
+        const last = aim ? h("button", { class: "wide", onclick() { aim = null; draw(); } }, "그만둔다")
+          : v.ready ? h("button", { class: "main wide", onclick() { if (v.puz) puzzle(v.puz, end); else { G.leave(); end(); } } }, v.puz ? S.puzzles[v.puz].name + " 풀기" : v.go) : null;
+        acts.replaceChildren(...[head, ...bs, last].filter(Boolean)); feed.scrollTop = feed.scrollHeight;
+      };
+      hub.aim = (it) => { closeSheet(); if (G.use(it, "*")) return end(); aim = it; draw(); };
+      draw();
+    });
+  }
+  const para = (l) => h("p", {}, l.w ? h("b", {}, l.w + " ") : null, l.x);
+  function puzzle(n, end) {
+    const p = S.puzzles[n], d = PUZZLES[n], bad = h("div", { class: "bad", role: "status" }), hints = h("div", { class: "stack" });
+    const send = (a) => {
+      const w = G.solve(a);
+      if (!w) { FX.open(); closeSheet(); lastWho = null; end(); return; }
+      FX.bad(); bad.replaceChildren(...w.map(para)); bad.scrollIntoView({ block: "nearest" });
+    };
+    const drawHints = (open) => { const l = G.hint(open); if (open) { D.save = G.snapshot(); D.save.hint = { ...G.s.hint }; write(); } hints.replaceChildren(...l.map((x) => h("p", { class: "bad" }, x)), l.length < 3 ? h("button", { onclick: () => drawHints(true) }, l.length ? "다음 힌트" : "힌트 보기") : ""); };
+    drawHints(false);
+    const notes = h("details", {}, h("summary", {}, "알아낸 것 다시 보기"), G.notes().map((t) => h("p", {}, h("b", {}, t.label + " "), t.lines.map((l) => (l.x + " ")).join(""))));
+    const log = d.log ? h("button", { onclick: () => openLog(() => puzzle(n, end)) }, "대화 기록 펼치기") : null;
+    const note = n === 11 && G.s.bag.includes("경수의 수첩") ? h("details", {}, h("summary", {}, "경수의 수첩"), pages()) : null;
+    sheet(p.name, h("p", {}, p.ask), PZ[d.kind](d, send), bad, notes, note, log, hints);
+  }
+
+  // ---------- 아래에서 올라오는 창 ----------
+  function sheet(t, ...kids) { $("sheetT").textContent = t; $("sheetB").replaceChildren(...kids.flat().filter(Boolean)); $("sheet").hidden = $("veil").hidden = false; $("sheetB").scrollTop = 0; $("sheetX").focus({ preventScroll: true }); }
+  function closeSheet() { $("sheet").hidden = $("veil").hidden = true; const b = back; back = null; if (b) b(); }
+  $("sheetX").onclick = $("veil").onclick = closeSheet;
+  const pages = () => S.ops.filter((o) => o.k === "hub").flatMap((o) => o.items.filter((t) => t.label.startsWith("수첩,") && G.s.f[G.key(o, t.label)]).map((t) => h("p", {}, h("b", {}, t.label.replace("수첩, ", "") + " "), G.lines(t).map((l) => l.x).join(" "))));
+  function openBag() {
+    const s = G.s, body = [];
+    if (!s.bag.length) body.push(h("p", {}, "가방이 비어 있다."));
+    for (const n of s.bag) body.push(h("button", { class: "item", onclick: () => openItem(n) }, itemPic(n), h("span", {}, n)));
+    if (s.clues.length) body.push(h("h3", {}, "단서"), ...s.clues.map((n) => h("p", {}, h("b", {}, n), h("br"), S.final.desc[n])));
+    sheet("가방", body);
+  }
+  function openItem(n) {
+    sheet(n, h("div", { class: "item" }, itemPic(n), h("p", {}, S.items[n])), n === "저택의 배치도" ? map() : null, n === "경수의 수첩" ? h("div", { class: "stack" }, pages()) : null,
+      hub ? h("button", { class: "main", onclick: () => hub.aim(n) }, "사용한다") : null, h("button", { onclick: openBag }, "가방으로"));
+  }
+  function openLog(then) {
+    const rows = []; let ch = 0;
+    const chOf = (at) => S.chapters.filter((c) => c.pc < at).pop().n;
+    for (const at of G.s.log) {
+      const o = S.ops[at]; if (!["모래시계", "늦은밤"].includes(o.w)) continue; const c = chOf(at);
+      if (c < 2) continue; if (c !== ch) { ch = c; rows.push(h("h3", {}, `${c}장. ${S.chapters[c - 1].title}`)); }
+      rows.push(h("p", { class: "logl" + (o.w === "늦은밤" ? " me" : "") }, h("b", {}, o.w), o.x));
+    }
+    sheet("대화 기록", rows.length ? rows : h("p", {}, "아직 남은 기록이 없다."));
+    back = then || null; if (!then) $("sheetB").scrollTop = 1e9;
+  }
+  function openHint() {
+    if (!hub || !hub.puz) return sheet("힌트", h("p", {}, hub ? "색이 밝은 곳을 하나씩 살펴보자." : "지금은 풀 것이 없다. 이야기를 계속 읽자."));
+    if (!hub.ready) return sheet("힌트", h("p", {}, hub.waitUse ? "다 살펴보았다. 가방에서 물건을 골라 '사용한다'를 누르자." : "아직 살펴보지 않은 곳이 있다. 모두 보면 퍼즐과 힌트가 열린다."));
+    const l = G.hint(false);
+    const draw = (x) => sheet("힌트", x.map((t) => h("p", { class: "bad" }, t)), x.length < 3 ? h("button", { class: "main", onclick: () => draw(G.hint(true)) }, x.length ? "다음 힌트" : "첫 힌트 보기") : null);
+    draw(l);
+  }
+  $("bar").onclick = (e) => { const m = e.target.dataset.m; if (m === "bag") openBag(); if (m === "log") openLog(); if (m === "hint") openHint(); };
+  $("btnMenu").onclick = openMenu;
+  function openMenu() {
+    const tg = (k, name) => h("button", { "aria-pressed": String(D.opt[k]), class: "pick", onclick() { D.opt[k] = !D.opt[k]; if (k === "sound") { FX.on = D.opt.sound; setScene(); } write(); openMenu(); if (k === "skip") poke2(); } }, `${name}: ${D.opt[k] ? "켜짐" : "꺼짐"}`);
+    sheet("설정", tg("sound", "소리"), tg("skip", "읽은 글 빨리 넘기기"), h("button", { onclick: toTitle }, "저장하고 시작 화면으로"));
+  }
+  const poke2 = () => { if (D.opt.skip && tap) { closeSheet(); poke(); } };
+
+  // ---------- 마지막 귓속말 ----------
+  function doFinal(live) {
+    D.last = D.save; write();
+    return new Promise((done) => {
+      let to = null, att = []; const have = S.final.att.filter((n) => G.s.clues.includes(n));
+      const names = ["모래시계", "납땜왕", "길드 전체"];
+      const go = h("button", { class: "main" }, "봉인한다");
+      const draw = () => {
+        const who = S.final.rec.map((x, i) => h("button", { class: "pick", "aria-pressed": String(to === i), onclick() { to = i; FX.click(); draw(); } }, x, h("small", {}, S.final.desc[names[i]])));
+        const rec = have.map((n) => h("button", { class: "pick", "aria-pressed": String(att.includes(n)), disabled: !att.includes(n) && att.length >= 3, onclick() { att = att.includes(n) ? att.filter((x) => x !== n) : [...att, n]; FX.click(); draw(); } }, n, h("small", {}, S.final.desc[n])));
+        go.disabled = to === null;
+        go.onclick = () => sheet("봉인 귓속말", h("div", { class: "paper" }, h("p", {}, `받는 사람: ${S.final.rec[to]}`), h("p", {}, `붙인 기록: ${att.join(", ") || "없음"}`)), h("p", {}, S.final.ask),
+          h("button", { class: "main", onclick() { closeSheet(); ring(); acts.replaceChildren(); if (!live()) return; G.send(to, att); done(); } }, "보낸다"), h("button", { onclick: draw }, "다시 고른다"));
+        const top = $("sheetB").scrollTop; sheet("봉인 귓속말", h("h3", {}, "받는 사람"), h("div", { class: "stack" }, who), h("h3", {}, `붙일 기록 (${att.length}/3)`), h("div", { class: "stack" }, rec), go); $("sheetB").scrollTop = top;
+      };
+      acts.replaceChildren(h("button", { class: "main wide", onclick: draw }, "봉인지를 펼친다"));
+    });
+  }
+
+  // ---------- 시작 화면, 도감 ----------
+  function toTitle() {
+    run++; tap = null; hub = null; back = null; write(); closeSheet(); FX.rain(0);
+    $("card").hidden = true; $("game").hidden = true; $("title").hidden = false; paint($("art"), "01"); $("btnCont").hidden = !D.save;
+  }
+  function openBook() {
+    const seen = Object.keys(D.ends).length;
+    const rows = Object.values(S.endings).map((e) => { const on = D.ends[e.n], p = h("span", { class: "pic" }); if (on) { paint(p, String(15 + e.n)); p.style.backgroundSize = "cover"; } return h("div", { class: "item" }, p, h("p", {}, on ? e.title : e.hidden ? "숨은 엔딩" : "아직 보지 못한 엔딩", h("small", {}, ENDING_BOOK[e.n][on ? 1 : 0]))); });
+    const chs = S.chapters.filter((c) => D.ch[c.n]).map((c) => h("button", { onclick: () => start(D.ch[c.n]) }, `${c.n}장. ${c.title}`));
+    sheet(`엔딩 도감 ${seen} / 6`, rows, chs.length ? h("h3", {}, "장 다시 하기") : null, chs, D.last && seen ? h("button", { onclick: () => start(D.last) }, "마지막 귓속말 다시 쓰기") : null);
+  }
+  $("btnGo").onclick = () => {
+    if (!D.save) return start(null);
+    sheet("처음부터 시작할까요?", h("p", {}, "이어하던 자리가 지워집니다. 엔딩 도감은 남습니다."), h("button", { class: "main", onclick: () => start(null) }, "처음부터 시작"), h("button", { onclick: closeSheet }, "취소"));
+  };
+  $("btnCont").onclick = () => start(D.save);
+  $("btnBook").onclick = openBook;
+  toTitle(); setTimeout(() => { if (!$("title").hidden) $("ring").classList.add("on"); }, 900);
+  COUNT.get().then((n) => { if (n) $("count").textContent = `마지막 귓속말을 보낸 사람 ${n.toLocaleString()}명`; });
+})();
+</script>
+</body>
+</html>
